@@ -1,0 +1,23 @@
+import sqlite3
+from argparse import Namespace
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_alembic_upgrade_and_downgrade(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    db = tmp_path / "m.db"
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.cmd_opts = Namespace(x=[f"url=sqlite+aiosqlite:///{db.as_posix()}"])
+
+    command.upgrade(cfg, "head")
+    tables = {r[0] for r in sqlite3.connect(db).execute("select name from sqlite_master where type='table'")}
+    assert {"users", "analyses", "diary_entries", "usage_counters"} <= tables
+
+    command.downgrade(cfg, "base")
+    tables = {r[0] for r in sqlite3.connect(db).execute("select name from sqlite_master where type='table'")}
+    assert "users" not in tables

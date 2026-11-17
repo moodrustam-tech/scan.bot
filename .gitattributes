@@ -1,0 +1,4 @@
+# Keep LF line endings in the repo and working tree: the bot runs in a Linux container.
+* text=auto eol=lf
+*.jpg binary
+*.png binary

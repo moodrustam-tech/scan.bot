@@ -1,0 +1,13 @@
+services:
+  bot:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+      - foodscan-data:/app/var
+    # For RUN_MODE=webhook expose the port (put nginx/caddy with TLS in front):
+    # ports:
+    #   - "8080:8080"
+
+volumes:
+  foodscan-data:
