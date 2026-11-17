@@ -6,7 +6,14 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.base import StorageKey
 from aiogram.fsm.storage.memory import MemoryStorage
 
-os.environ.setdefault("BOT_TOKEN", "123456:TEST")
+from bot.config import Settings  # noqa: E402
+
+# Tests must never see the real .env (tokens, API key, ADMIN_IDS) or the shell's settings:
+# results would depend on the developer's machine, and a real key could be used by accident.
+Settings.model_config["env_file"] = None
+for _name in Settings.model_fields:
+    os.environ.pop(_name.upper(), None)
+os.environ["BOT_TOKEN"] = "123456:TEST"
 
 from bot.db.models import Base  # noqa: E402
 from bot.db.repo import UserRepo  # noqa: E402

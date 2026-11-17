@@ -68,6 +68,13 @@ def test_every_command_has_description():
             assert LOCALES[code][f"cmd_{c}"]
 
 
+def test_tests_do_not_read_real_env(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text("ADMIN_IDS=1\nANTHROPIC_API_KEY=sk-ant-real\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    s = Settings()
+    assert s.admin_id_set == frozenset() and s.anthropic_api_key.get_secret_value() == ""
+
+
 async def test_build_dispatcher(tmp_path):
     settings = Settings(bot_token="1:x", database_url=f"sqlite+aiosqlite:///{tmp_path / 'd.db'}")
     dp = build_dispatcher(settings)
