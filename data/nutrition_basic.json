@@ -98,7 +98,11 @@
     "sunflower_seeds":        {"ru": "семечки подсолнечника",     "kcal": 584, "protein_g": 20.8, "fat_g": 51.5, "carbs_g": 20.0, "sugar_g": 2.6,  "fiber_g": 8.6,  "sodium_mg": 9},
     "chocolate_milk":         {"ru": "молочный шоколад",          "kcal": 535, "protein_g": 7.7,  "fat_g": 29.7, "carbs_g": 59.4, "sugar_g": 51.5, "fiber_g": 3.4,  "sodium_mg": 79},
 
-    "tea_black":              {"ru": "чай без сахара",            "kcal": 1,   "protein_g": 0,    "fat_g": 0,    "carbs_g": 0.3,  "sugar_g": 0,    "fiber_g": 0,    "sodium_mg": 3},
+    "water":                  {"ru": "вода (в супах, напитках)",  "kcal": 0,   "protein_g": 0,    "fat_g": 0,    "carbs_g": 0,    "sugar_g": 0,    "fiber_g": 0,    "sodium_mg": 0},
+    "broth_meat":             {"ru": "бульон мясной (говядина, баранина)", "kcal": 15, "protein_g": 2.0, "fat_g": 0.6, "carbs_g": 0.3, "sugar_g": 0.1, "fiber_g": 0, "sodium_mg": 300},
+    "broth_chicken":          {"ru": "бульон куриный",            "kcal": 15,  "protein_g": 2.0,  "fat_g": 0.5,  "carbs_g": 0.4,  "sugar_g": 0.2,  "fiber_g": 0,    "sodium_mg": 300},
+    "tomato_paste":           {"ru": "томатная паста",            "kcal": 82,  "protein_g": 4.3,  "fat_g": 0.5,  "carbs_g": 18.9, "sugar_g": 12.2, "fiber_g": 4.1,  "sodium_mg": 59},
+    "tea_black":           {"ru": "чай без сахара",            "kcal": 1,   "protein_g": 0,    "fat_g": 0,    "carbs_g": 0.3,  "sugar_g": 0,    "fiber_g": 0,    "sodium_mg": 3},
     "coffee_black":           {"ru": "кофе чёрный",               "kcal": 2,   "protein_g": 0.1,  "fat_g": 0,    "carbs_g": 0,    "sugar_g": 0,    "fiber_g": 0,    "sodium_mg": 2},
     "cola":                   {"ru": "кола",                      "kcal": 42,  "protein_g": 0,    "fat_g": 0,    "carbs_g": 10.6, "sugar_g": 9.0,  "fiber_g": 0,    "sodium_mg": 4},
     "juice_orange":           {"ru": "сок апельсиновый",          "kcal": 45,  "protein_g": 0.7,  "fat_g": 0.2,  "carbs_g": 10.4, "sugar_g": 8.4,  "fiber_g": 0.2,  "sodium_mg": 1}

@@ -82,6 +82,29 @@ def test_unknown_ingredients_use_model_density():
     assert "sugar_g" not in rep.table  # extras need full coverage
 
 
+def test_soup_is_covered_when_broth_is_listed():
+    borsch = {
+        **PLOV,
+        "dish": {"name": "Борщ", "confidence": 85},
+        "portion_g": {"min": 300, "max": 400, "best": 350},
+        "kcal": {"min": 150, "max": 230, "best": 190},
+        "protein_g": 10, "fat_g": 9, "carbs_g": 17,
+        "ingredients": [
+            {"name": "бульон", "key": "broth_meat", "grams": 190},
+            {"name": "свёкла", "key": "beet_boiled", "grams": 40},
+            {"name": "капуста", "key": "cabbage_raw", "grams": 40},
+            {"name": "картофель", "key": "potato_boiled", "grams": 30},
+            {"name": "говядина", "key": "beef_cooked", "grams": 25},
+            {"name": "морковь", "key": "carrot_raw", "grams": 10},
+            {"name": "томатная паста", "key": "tomato_paste", "grams": 5},
+            {"name": "сметана", "key": "sour_cream_20", "grams": 10},
+        ],
+    }
+    out, rep = TABLE.normalize(analysis(borsch))
+    assert rep.coverage == pytest.approx(1.0)
+    assert 120 < rep.table["kcal"] < 230 and "kcal" not in rep.replaced
+
+
 def test_low_coverage_never_replaces():
     ings = [{"name": n, "key": None, "grams": g} for n, g in (("a", 150), ("b", 150))]
     ings.append({"name": "масло", "key": "vegetable_oil", "grams": 50})

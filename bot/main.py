@@ -24,6 +24,8 @@ COMMANDS = ("start", "diary", "profile", "lang", "help", "privacy")
 
 def build_dispatcher(settings: Settings) -> Dispatcher:
     engine = make_engine(settings.database_url)
+    if not settings.anthropic_api_key.get_secret_value():
+        log.warning("anthropic_api_key_missing", hint="set ANTHROPIC_API_KEY in .env; photo analysis will fail")
     vision = VisionClient(
         api_key=settings.anthropic_api_key.get_secret_value(),
         model=settings.claude_model,
