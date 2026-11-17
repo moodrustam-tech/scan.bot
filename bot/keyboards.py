@@ -27,6 +27,22 @@ class ResCb(CallbackData, prefix="res"):
     m: float = 1.0
 
 
+class PremiumCb(CallbackData, prefix="prem"):
+    action: str  # buy | info
+
+
+def premium_buy_kb(tr: Translator, stars: int) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(text=tr("btn_buy", price=stars), callback_data=PremiumCb(action="buy"))
+    return kb.as_markup()
+
+
+def premium_info_kb(tr: Translator) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(text=tr("btn_premium"), callback_data=PremiumCb(action="info"))
+    return kb.as_markup()
+
+
 class DiaryCb(CallbackData, prefix="diary"):
     action: str  # today | week | delmenu | del
     eid: int = 0

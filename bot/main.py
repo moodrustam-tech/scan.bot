@@ -19,13 +19,15 @@ from bot.services.vision import VisionClient
 
 log = structlog.get_logger()
 
-COMMANDS = ("start", "diary", "profile", "lang", "help", "privacy")
+COMMANDS = ("start", "diary", "profile", "premium", "lang", "help", "privacy", "paysupport")
 
 
 def build_dispatcher(settings: Settings) -> Dispatcher:
     engine = make_engine(settings.database_url)
     if not settings.anthropic_api_key.get_secret_value():
         log.warning("anthropic_api_key_missing", hint="set ANTHROPIC_API_KEY in .env; photo analysis will fail")
+    if settings.premium_price_stars > 0 and not settings.admin_id_set:
+        log.warning("admin_ids_missing", hint="set ADMIN_IDS: /paysupport requests and /refund need an admin")
     vision = VisionClient(
         api_key=settings.anthropic_api_key.get_secret_value(),
         model=settings.claude_model,

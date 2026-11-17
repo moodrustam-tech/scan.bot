@@ -13,7 +13,8 @@ from bot.db.models import User
 from bot.db.repo import AnalysisRepo
 from bot.handlers.states import FixState
 from bot.i18n import Translator
-from bot.keyboards import result_kb
+from bot.keyboards import premium_buy_kb, result_kb
+from bot.services.billing import current_offer
 from bot.middlewares.album import AlbumMiddleware
 from bot.render import render_analysis
 from bot.services.entitlements import Quota, consume, quota
@@ -87,7 +88,11 @@ async def on_photo(
         q = await quota(session, user, settings)
         if not q.allowed:
             log.info("limit_reached", user_id=user.id, used=q.used, limit=q.limit)
-            await message.reply(tr("limit_reached", limit=q.limit))
+            offer = current_offer(settings)
+            await message.reply(
+                tr("limit_reached", limit=q.limit) + ("\n\n" + tr("limit_premium_hint") if offer else ""),
+                reply_markup=premium_buy_kb(tr, offer.stars) if offer else None,
+            )
             return
         await _analyze(message, bot, session, user, tr, settings, vision, messages, files)
     finally:

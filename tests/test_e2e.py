@@ -11,13 +11,22 @@ from aiogram import Bot
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.base import BaseSession
 from aiogram.enums import ParseMode
-from aiogram.methods import EditMessageText, GetFile, SendMessage
-from aiogram.types import CallbackQuery, Chat, File, Message, PhotoSize, Update
+from aiogram.methods import AnswerPreCheckoutQuery, EditMessageText, GetFile, SendInvoice, SendMessage
+from aiogram.types import (
+    CallbackQuery,
+    Chat,
+    File,
+    Message,
+    PhotoSize,
+    PreCheckoutQuery,
+    SuccessfulPayment,
+    Update,
+)
 from aiogram.types import User as TgUser
 
 from bot.config import Settings
 from bot.db.models import Base
-from bot.keyboards import DiaryCb, LangCb, ResCb
+from bot.keyboards import DiaryCb, LangCb, PremiumCb, ResCb
 from bot.main import build_dispatcher
 from bot.services.nutrition import NutritionTable
 from bot.services.vision import VisionClient
@@ -141,13 +150,32 @@ async def test_full_user_journey(env):
     await feed.photo()
     assert "Цезарь" in tg.last_text() and "Осталось анализов сегодня: 0 из 3" in tg.last_text()
 
-    # 5. Limit reached: no call to Claude
+    # 5. Limit reached: no call to Claude, but a button to buy premium
     await feed.photo()
-    assert "бесплатные анализы закончились" in tg.last_text()
+    assert "бесплатные анализы закончились" in tg.last_text() and "/premium" in tg.last_text()
     assert len(claude.calls) == 6
-
     await feed.text("/profile")
     assert "Анализов сегодня: 3 из 3" in tg.last_text()
+
+    # 6. Buy premium with Telegram Stars: invoice -> pre-checkout -> successful payment
+    await feed.press(PremiumCb(action="buy").pack())
+    invoice = next(m for m in reversed(tg.requests) if isinstance(m, SendInvoice))
+    assert invoice.currency == "XTR" and invoice.prices[0].amount == 300
+    await feed(pre_checkout_query=PreCheckoutQuery(id="pc1", from_user=ME, currency="XTR", total_amount=300,
+                                                   invoice_payload=invoice.payload))
+    answer = tg.requests[-1]
+    assert isinstance(answer, AnswerPreCheckoutQuery) and answer.ok is True
+    paid = SuccessfulPayment(currency="XTR", total_amount=300, invoice_payload=invoice.payload,
+                             telegram_payment_charge_id="stars_1", provider_payment_charge_id="")
+    await feed(message=Message(message_id=999, date=datetime.now(), chat=CHAT, from_user=ME, successful_payment=paid))
+    assert "Спасибо! Премиум активен до" in tg.last_text()
+
+    # Premium lifts the limit
+    await feed.photo()
+    assert "Цезарь" in tg.last_text() and "Осталось" not in tg.last_text()
+    assert len(claude.calls) == 7
+    await feed.text("/profile")
+    assert "Анализов сегодня: 4 (без ограничений)" in tg.last_text() and "Премиум активен до" in tg.last_text()
 
     # Plain text outside any flow -> hint
     await feed.text("привет")

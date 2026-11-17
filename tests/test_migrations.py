@@ -16,7 +16,7 @@ def test_alembic_upgrade_and_downgrade(tmp_path, monkeypatch):
 
     command.upgrade(cfg, "head")
     tables = {r[0] for r in sqlite3.connect(db).execute("select name from sqlite_master where type='table'")}
-    assert {"users", "analyses", "diary_entries", "usage_counters"} <= tables
+    assert {"users", "analyses", "diary_entries", "usage_counters", "payments"} <= tables
 
     command.downgrade(cfg, "base")
     tables = {r[0] for r in sqlite3.connect(db).execute("select name from sqlite_master where type='table'")}

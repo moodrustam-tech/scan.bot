@@ -4,7 +4,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from bot.db.models import Analysis, DiaryEntry, UsageCounter, User
+from bot.db.models import Analysis, DiaryEntry, Payment, UsageCounter, User
 from bot.services.schemas import FoodAnalysis
 
 PROFILE_FIELDS = {"sex", "age", "height_cm", "weight_kg", "goal", "activity"}
@@ -38,7 +38,7 @@ class UserRepo:
 
     async def delete_all(self, user_id: int) -> bool:
         """Full GDPR-style wipe. Explicit deletes so it works even without FK cascade."""
-        for model in (DiaryEntry, Analysis, UsageCounter):
+        for model in (DiaryEntry, Analysis, UsageCounter, Payment):
             await self.s.execute(delete(model).where(model.user_id == user_id))
         res = await self.s.execute(delete(User).where(User.id == user_id))
         await self.s.flush()
@@ -98,6 +98,20 @@ class AnalysisRepo:
 
 def base_result(a: Analysis) -> FoodAnalysis:
     return FoodAnalysis.model_validate(a.result_json)
+
+
+class PaymentRepo:
+    def __init__(self, session: AsyncSession) -> None:
+        self.s = session
+
+    async def get_by_charge(self, charge_id: str) -> Payment | None:
+        return await self.s.scalar(select(Payment).where(Payment.charge_id == charge_id))
+
+    async def create(self, user_id: int, charge_id: str, currency: str, amount: int, days: int) -> Payment:
+        p = Payment(user_id=user_id, charge_id=charge_id[:128], currency=currency, amount=amount, days=days)
+        self.s.add(p)
+        await self.s.flush()
+        return p
 
 
 class UsageRepo:

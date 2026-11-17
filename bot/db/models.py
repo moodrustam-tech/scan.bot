@@ -55,6 +55,9 @@ class User(Base):
     usage: Mapped[list[UsageCounter]] = relationship(
         cascade="all, delete-orphan", passive_deletes=True
     )
+    payments: Mapped[list[Payment]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class Analysis(Base):
@@ -105,6 +108,23 @@ class DiaryEntry(Base):
     fiber_g: Mapped[float | None] = mapped_column(Float)
 
     user: Mapped[User] = relationship(back_populates="diary_entries")
+
+
+class Payment(Base):
+    """A Telegram Stars purchase. charge_id is unique: Telegram may redeliver an update."""
+
+    __tablename__ = "payments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    charge_id: Mapped[str] = mapped_column(String(128), unique=True)
+    currency: Mapped[str] = mapped_column(String(8))
+    amount: Mapped[int] = mapped_column(Integer)
+    days: Mapped[int] = mapped_column(Integer)
+    refunded: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class UsageCounter(Base):

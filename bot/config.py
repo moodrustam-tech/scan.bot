@@ -36,7 +36,11 @@ class Settings(BaseSettings):
     free_daily_limit: int = 5  # 0 = no limit
     max_file_mb: int = 10
     # Comma-separated Telegram user ids with unlimited analyses (owner, testers).
+    # Admins also receive /paysupport requests and can /refund.
     admin_ids: str = ""
+    # Premium via Telegram Stars: price per period (0 = premium disabled) and period length.
+    premium_price_stars: int = 300
+    premium_days: int = 30
     # Defines "today" for the diary and the daily limit. Telegram doesn't expose user time zones.
     timezone: str = "Asia/Tashkent"
 
