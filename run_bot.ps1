@@ -17,7 +17,8 @@ try {
             Move-Item $log "$log.1" -Force
         }
         Add-Content -Path $log -Encoding UTF8 -Value "=== start $(Get-Date -Format s) ==="
-        cmd /c ".venv\Scripts\alembic.exe upgrade head >> var\bot.log 2>&1"
+        # python -m alembic, not alembic.exe: the .exe launcher hangs on this machine
+        cmd /c ".venv\Scripts\python.exe -m alembic upgrade head >> var\bot.log 2>&1"
         cmd /c ".venv\Scripts\python.exe -m bot.main >> var\bot.log 2>&1"
         Add-Content -Path $log -Encoding UTF8 -Value "=== exited with code $LASTEXITCODE at $(Get-Date -Format s), restarting in 10 s ==="
         Start-Sleep -Seconds 10

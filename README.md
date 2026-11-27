@@ -112,7 +112,12 @@ Telegram требует оплачивать цифровые услуги в б
 
 Скрипт `run_bot.ps1` применяет миграции, запускает бота и перезапускает его через 10 секунд после любого падения. Лог пишется в `var\bot.log`; когда файл вырастает больше 5 МБ, старый лог переименовывается в `bot.log.1`. Скрипт не даст запустить вторую копию бота.
 
-Скрипт запускает задача **«FoodScan bot»** в Планировщике заданий Windows: при входе в систему, скрыто, без ограничения по времени. Если упадёт сама задача, Планировщик перезапустит её через минуту.
+Скрипт запускает задача **«FoodScan bot»** в Планировщике заданий Windows: при входе в систему, скрыто, без ограничения по времени. Кроме того, задача срабатывает каждые 5 минут: если скрипт работает, повторный запуск ничего не делает; если скрипт завершился вместе с ботом (например, его окно консоли закрылось), бот поднимется в течение 5 минут.
+
+Пересоздать задачу (PowerShell, из папки проекта):
+```bash
+$u="$env:USERDOMAIN\$env:USERNAME"; $d=(Get-Location).Path; Register-ScheduledTask -TaskName "FoodScan bot" -Force -Action (New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$d\run_bot.ps1`"" -WorkingDirectory $d) -Trigger @((New-ScheduledTaskTrigger -AtLogOn -User $u), (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5))) -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0 -MultipleInstances IgnoreNew -StartWhenAvailable) -Principal (New-ScheduledTaskPrincipal -UserId $u -LogonType Interactive)
+```
 
 Управление (PowerShell):
 
@@ -137,6 +142,12 @@ Unregister-ScheduledTask -TaskName "FoodScan bot" -Confirm:$false
 После изменения `.env` или кода бота нужно перезапустить: остановите и снова запустите задачу.
 
 > Бот работает, только пока компьютер включён, не спит и подключён к интернету. Чтобы бот был доступен 24/7, разверните его на VPS (ниже).
+
+---
+
+## Деплой на Render.com (бесплатно, через GitHub)
+
+Пошаговая инструкция на узбекском: [docs/deploy-render.md](docs/deploy-render.md). Коротко: бот работает как Web Service в режиме webhook (`RUN_MODE=webhook`), собирается из `Dockerfile`, порт и адрес берёт из `PORT` и `RENDER_EXTERNAL_URL`, а данные хранит во внешнем PostgreSQL (на бесплатном тарифе нет диска). Готовый Blueprint: [render.yaml](render.yaml).
 
 ---
 

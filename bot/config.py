@@ -2,7 +2,7 @@ from enum import StrEnum
 from functools import lru_cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import SecretStr, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,15 +14,20 @@ class RunMode(StrEnum):
 class Settings(BaseSettings):
     """All configuration comes from environment / .env. No secrets in code."""
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", populate_by_name=True
+    )
 
     bot_token: SecretStr
     run_mode: RunMode = RunMode.POLLING
-    webhook_base_url: str = ""
+    # Render sets RENDER_EXTERNAL_URL (https://<name>.onrender.com) itself, so on Render
+    # WEBHOOK_BASE_URL can stay unset.
+    webhook_base_url: str = Field("", validation_alias=AliasChoices("WEBHOOK_BASE_URL", "RENDER_EXTERNAL_URL"))
     webhook_path: str = "/tg/webhook"
     webhook_secret: SecretStr = SecretStr("")
     web_host: str = "0.0.0.0"
-    web_port: int = 8080
+    # Render (and most PaaS) tell the app which port to listen on via PORT.
+    web_port: int = Field(8080, validation_alias=AliasChoices("PORT", "WEB_PORT"))
 
     anthropic_api_key: SecretStr = SecretStr("")
     claude_model: str = "claude-opus-5-5"

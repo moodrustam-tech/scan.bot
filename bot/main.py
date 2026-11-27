@@ -1,4 +1,7 @@
 import asyncio
+import hashlib
+import re
+from typing import TYPE_CHECKING
 
 import structlog
 from aiogram import Bot, Dispatcher
@@ -16,6 +19,9 @@ from bot.middlewares import DbSessionMiddleware, UserMiddleware
 from bot.services.locks import UserLocks
 from bot.services.nutrition import NutritionTable
 from bot.services.vision import VisionClient
+
+if TYPE_CHECKING:
+    from aiohttp import web
 
 log = structlog.get_logger()
 
@@ -58,23 +64,53 @@ async def set_commands(bot: Bot) -> None:
     )
 
 
-def run_webhook(bot: Bot, dp: Dispatcher, settings: Settings) -> None:
+_TG_SECRET_OK = re.compile(r"^[A-Za-z0-9_-]{1,256}$")
+
+
+def telegram_secret(raw: str) -> str | None:
+    """Telegram allows only A-Z a-z 0-9 _ - in secret_token (Render's generated values are
+    base64 with + / =), so anything else is hashed into an allowed form."""
+    if not raw:
+        return None
+    return raw if _TG_SECRET_OK.match(raw) else hashlib.sha256(raw.encode()).hexdigest()
+
+
+def build_webhook_app(bot: Bot, dp: Dispatcher, settings: Settings) -> "web.Application":
     from aiohttp import web
     from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
 
-    secret = settings.webhook_secret.get_secret_value() or None
+    if not settings.webhook_base_url:
+        raise SystemExit("RUN_MODE=webhook needs WEBHOOK_BASE_URL (on Render it comes from RENDER_EXTERNAL_URL)")
+    secret = telegram_secret(settings.webhook_secret.get_secret_value())
 
     async def on_startup(bot: Bot) -> None:
         await set_commands(bot)
         url = settings.webhook_base_url.rstrip("/") + settings.webhook_path
-        await bot.set_webhook(url, secret_token=secret, drop_pending_updates=True)
+        # Keep pending updates: on Render's free plan the service sleeps when idle, and the
+        # message that wakes it up is waiting in that queue.
+        await bot.set_webhook(url, secret_token=secret, drop_pending_updates=False,
+                              allowed_updates=dp.resolve_used_update_types())
         log.info("webhook_set", url=url)
+
+    async def health(_request: "web.Request") -> "web.Response":
+        return web.Response(text="ok")
 
     dp.startup.register(on_startup)
     app = web.Application()
+    app.router.add_get("/", health)
+    app.router.add_get("/healthz", health)
+    # handle_in_background (default): Telegram gets 200 at once, the photo is analysed afterwards.
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(app, path=settings.webhook_path)
     setup_application(app, dp, bot=bot)
-    web.run_app(app, host=settings.web_host, port=settings.web_port)
+    return app
+
+
+def run_webhook(bot: Bot, dp: Dispatcher, settings: Settings) -> None:
+    from aiohttp import web
+
+    app = build_webhook_app(bot, dp, settings)
+    log.info("webhook_listening", host=settings.web_host, port=settings.web_port)
+    web.run_app(app, host=settings.web_host, port=settings.web_port, print=None)
 
 
 async def run_polling(bot: Bot, dp: Dispatcher) -> None:

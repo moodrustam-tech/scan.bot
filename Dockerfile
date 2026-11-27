@@ -10,4 +10,5 @@ COPY . .
 RUN useradd -m app && mkdir -p /app/var && chown -R app /app/var
 USER app
 
-CMD ["sh", "-c", "alembic upgrade head && python -m bot.main"]
+# Render passes PORT (10000 by default); exec lets the bot receive the stop signal and shut down cleanly.
+CMD ["sh", "-c", "alembic upgrade head && exec python -m bot.main"]

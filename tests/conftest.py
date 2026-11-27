@@ -13,6 +13,8 @@ from bot.config import Settings  # noqa: E402
 Settings.model_config["env_file"] = None
 for _name in Settings.model_fields:
     os.environ.pop(_name.upper(), None)
+for _name in ("PORT", "RENDER_EXTERNAL_URL"):  # aliases Render sets
+    os.environ.pop(_name, None)
 os.environ["BOT_TOKEN"] = "123456:TEST"
 
 from bot.db.models import Base  # noqa: E402

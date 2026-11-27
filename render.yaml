@@ -1,0 +1,42 @@
+# Render Blueprint: Render -> New -> Blueprint -> shu repozitoriyni tanlang.
+# Qo'lda "Web Service" orqali ham joylash mumkin: docs/deploy-render.md ga qarang.
+services:
+  - type: web
+    name: foodscan-bot
+    runtime: docker          # Dockerfile bo'yicha yig'iladi
+    plan: free
+    region: frankfurt        # O'zbekistonga eng yaqin Render hududi
+    branch: main
+    autoDeploy: true         # GitHub'ga push qilinganda avtomatik yangilanadi
+    healthCheckPath: /healthz
+    envVars:
+      # --- Majburiy: Render'da qo'lda kiritasiz (sync: false = repoda saqlanmaydi) ---
+      - key: BOT_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Bepul tarifda disk yo'q: SQLite har qayta ishga tushishda o'chadi. Shuning uchun
+      # tashqi PostgreSQL (masalan, Neon) manzili kerak. postgres://... ko'rinishi ham bo'ladi.
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      # --- Avtomatik ---
+      - key: RUN_MODE
+        value: webhook
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      # WEBHOOK_BASE_URL kerak emas: Render RENDER_EXTERNAL_URL ni o'zi beradi.
+      # PORT ham Render tomonidan beriladi.
+      - key: CLAUDE_MODEL
+        value: claude-opus-5-5
+      - key: CLAUDE_EFFORT
+        value: low
+      - key: FREE_DAILY_LIMIT
+        value: "5"
+      - key: PREMIUM_PRICE_STARS
+        value: "300"
+      - key: TIMEZONE
+        value: Asia/Tashkent
+      - key: LOG_JSON
+        value: "true"
