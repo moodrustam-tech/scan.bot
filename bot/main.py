@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 log = structlog.get_logger()
 
-COMMANDS = ("start", "diary", "profile", "premium", "lang", "help", "privacy", "paysupport")
+COMMANDS = ("start", "diary", "profile", "reminders", "premium", "lang", "help", "privacy", "paysupport")
 
 
 def build_dispatcher(settings: Settings) -> Dispatcher:
@@ -95,8 +95,24 @@ def build_webhook_app(bot: Bot, dp: Dispatcher, settings: Settings) -> "web.Appl
     async def health(_request: "web.Request") -> "web.Response":
         return web.Response(text="ok")
 
+    cron_secret = settings.cron_secret.get_secret_value()
+
+    async def cron_tick(request: "web.Request") -> "web.Response":
+        import hmac
+
+        from bot.db.session import make_sessionmaker
+        from bot.services.reminders import run_tick
+
+        given = request.headers.get("X-Cron-Secret", "")
+        if not cron_secret or not hmac.compare_digest(given, cron_secret):
+            return web.Response(status=401, text="unauthorized")
+        res = await run_tick(bot, make_sessionmaker(dp["engine"]), settings)
+        return web.json_response({"morning": res.morning, "evening": res.evening, "skipped": res.skipped,
+                                  "blocked": res.blocked, "errors": len(res.errors)})
+
     dp.startup.register(on_startup)
     app = web.Application()
+    app.router.add_post("/cron/tick", cron_tick)
     app.router.add_get("/", health)
     app.router.add_get("/healthz", health)
     # handle_in_background (default): Telegram gets 200 at once, the photo is analysed afterwards.

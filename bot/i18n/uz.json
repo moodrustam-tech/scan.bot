@@ -34,7 +34,7 @@
   "norm_line": "🎯 Kunlik me'yor: ~{kcal} kkal | O {p} | Y {f} | U {c}",
   "norm_missing": "ℹ️ Kunlik me'yorni hisoblash uchun jins, yosh, bo'y va vaznni kiriting.",
   "btn_profile_edit": "✏️ Profilni o'zgartirish",
-  "help": "<b>Qanday foydalanish</b>\n\n📸 Ovqat rasmini yuboring (albom ham bo'ladi). Izohda aniqlik kiritishingiz mumkin: «~300 g», «yog'siz».\n\n/diary — bugungi va haftalik kundalik\n/profile — profil va kunlik me'yor\n/premium — Stars evaziga cheksiz\n/paysupport — to'lov bo'yicha yordam\n/lang — tilni o'zgartirish\n/privacy — qanday ma'lumotlar saqlanadi\n/delete_me — barcha ma'lumotlarni o'chirish\n\n🏷 Qadoqlangan mahsulot: shtrix-kodni suratga oling yoki raqamlarini yuboring — qadoqdagi aniq ma'lumotni olaman, bu limitni sarflamaydi.\n\n<i>Bot tashxis qo'ymaydi. Allergiya, diabet va boshqa kasalliklarda shifokor bilan maslahatlashing.</i>",
+  "help": "<b>Qanday foydalanish</b>\n\n📸 Ovqat rasmini yuboring (albom ham bo'ladi). Izohda aniqlik kiritishingiz mumkin: «~300 g», «yog'siz».\n\n/diary — bugungi va haftalik kundalik\n/profile — profil va kunlik me'yor\n/reminders — ertalabki yakun va kechki ovqat eslatmasi\n/premium — Stars evaziga cheksiz\n/paysupport — to'lov bo'yicha yordam\n/lang — tilni o'zgartirish\n/privacy — qanday ma'lumotlar saqlanadi\n/delete_me — barcha ma'lumotlarni o'chirish\n\n🏷 Qadoqlangan mahsulot: shtrix-kodni suratga oling yoki raqamlarini yuboring — qadoqdagi aniq ma'lumotni olaman, bu limitni sarflamaydi.\n\n<i>Bot tashxis qo'ymaydi. Allergiya, diabet va boshqa kasalliklarda shifokor bilan maslahatlashing.</i>",
   "privacy": "<b>🔒 Maxfiylik</b>\n\nBiz saqlaymiz:\n• Telegram ID va tanlangan til\n• profil, agar to'ldirgan bo'lsangiz (jins, yosh, bo'y, vazn, maqsad, faollik)\n• tahlil natijalari (matn va raqamlar) va Telegram fayl identifikatori\n• kundalik yozuvlari va kunlik tahlillar hisoblagichi\n• premium sotib olgan bo'lsangiz: summa, muddat va Telegram to'lov identifikatori (karta ma'lumotlarini ko'rmaymiz)\n\nRasmlarning o'zini <b>saqlamaymiz</b>: ular xotirada qayta ishlanadi, EXIF (joylashuv va h.k.) tahlildan oldin o'chiriladi.\n\nTahlil uchun rasm Claude API (Anthropic) ga yuboriladi.\n\nBarcha ma'lumotlarni o'chirish: /delete_me",
   "delete_confirm": "⚠️ <b>Barcha</b> ma'lumotlaringiz (profil, tahlillar, kundalik) o'chirilsinmi? Ularni tiklab bo'lmaydi.",
   "btn_delete_yes": "🗑 Ha, hammasini o'chirish",
@@ -141,5 +141,15 @@
   "barcode_not_found": "🏷 {code} shtrix-kodi Open Food Facts bazasida topilmadi.\n\nMahsulot yoki KBJU yozilgan yorliq rasmini yuboring — rasm bo'yicha hisoblayman.",
   "res_title_label": "🍽 <b>{name}</b>",
   "res_portion_label": "⚖️ Porsiya: {g} g",
-  "res_disclaimer_label": "<i>Qadoqdagi qiymatlar, Open Food Facts ma'lumotlari.</i>"
+  "res_disclaimer_label": "<i>Qadoqdagi qiymatlar, Open Food Facts ma'lumotlari.</i>",
+  "cmd_reminders": "Eslatmalar",
+  "rem_title": "⏰ <b>Eslatmalar</b>\n\nYoqish yoki o'chirish uchun bosing:\n☀️ 9:00 da — kechagi kun kundalik yakunlari;\n🌙 20:00 da — kechki ovqat kundalikda bo'lmasa, eslataman.",
+  "btn_rem_morning": "☀️ Ertalabki yakun (9:00)",
+  "btn_rem_evening": "🌙 Kechki ovqat eslatmasi (20:00)",
+  "rem_on": "Yoqildi ✅",
+  "rem_off": "O'chirildi",
+  "rem_morning": "☀️ <b>Xayrli tong!</b> Kechagi kun yakunlari:\n🔥 {kcal} kkal | O {p} | Y {f} | U {c} · yozuvlar: {n}",
+  "rem_morning_norm": "🎯 Bu sizning {norm} kkal me'yoringizning {pct}%.",
+  "rem_morning_empty": "☀️ <b>Xayrli tong!</b> Kecha kundalikda yozuv bo'lmadi.\n\nNonushtani suratga oling — 10 soniyada KBJU hisoblab, kundalikka qo'shaman.",
+  "rem_evening": "🌙 Kechki ovqat hali kundalikda yo'q. Rasm yuboring — hisoblab, qo'shaman.\n\n<i>Eslatmalarni o'chirish: /reminders</i>"
 }

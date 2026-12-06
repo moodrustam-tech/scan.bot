@@ -1,0 +1,25 @@
+# Wakes the bot on Render's free plan once an hour and lets it send due reminders
+# (morning summary 9:00, dinner nudge 20:00, Asia/Tashkent). The bot remembers what it sent,
+# so a delayed or repeated run never sends twice.
+# Needs repository secret CRON_SECRET, equal to CRON_SECRET in Render's environment.
+name: reminders
+
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call /cron/tick
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET is not set"; exit 1; fi
+          # The first request may wait ~50 s while Render wakes the service.
+          curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 120 \
+            -X POST -H "X-Cron-Secret: $CRON_SECRET" \
+            https://scan-bot-g1vv.onrender.com/cron/tick

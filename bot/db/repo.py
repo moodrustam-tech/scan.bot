@@ -27,7 +27,7 @@ class UserRepo:
         return user, True
 
     async def update(self, user: User, **fields: Any) -> User:
-        allowed = PROFILE_FIELDS | {"lang", "onboarded", "plan", "plan_until"}
+        allowed = PROFILE_FIELDS | {"lang", "onboarded", "plan", "plan_until", "remind_morning", "remind_evening"}
         unknown = set(fields) - allowed
         if unknown:
             raise ValueError(f"Unknown user fields: {unknown}")

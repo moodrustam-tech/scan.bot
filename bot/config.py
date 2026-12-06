@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     # Premium via Telegram Stars: price per period (0 = premium disabled) and period length.
     premium_price_stars: int = 300
     premium_days: int = 30
+    # Shared secret for POST /cron/tick (reminders). Empty = endpoint disabled.
+    cron_secret: SecretStr = SecretStr("")
     # Partner Telegram channel shown as a button (welcome, /help, limit reached). Empty = no button.
     channel_url: str = "https://t.me/zhit_dolgo_vkusno"
     # Defines "today" for the diary and the daily limit. Telegram doesn't expose user time zones.

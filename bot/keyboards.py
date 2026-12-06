@@ -27,6 +27,18 @@ class ResCb(CallbackData, prefix="res"):
     m: float = 1.0
 
 
+class RemCb(CallbackData, prefix="rem"):
+    kind: str  # morning | evening
+
+
+def reminders_kb(tr: Translator, morning: bool, evening: bool) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(text=("✅ " if morning else "☐ ") + tr("btn_rem_morning"), callback_data=RemCb(kind="morning"))
+    kb.button(text=("✅ " if evening else "☐ ") + tr("btn_rem_evening"), callback_data=RemCb(kind="evening"))
+    kb.adjust(1)
+    return kb.as_markup()
+
+
 class PremiumCb(CallbackData, prefix="prem"):
     action: str  # buy | info
 

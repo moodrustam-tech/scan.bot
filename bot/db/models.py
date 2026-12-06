@@ -41,6 +41,11 @@ class User(Base):
     plan: Mapped[str] = mapped_column(String(16), default="free")
     plan_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     onboarded: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Opt-in reminders (/reminders); last_*_on = local day the reminder was last handled.
+    remind_morning: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    remind_evening: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    last_morning_on: Mapped[date | None] = mapped_column(Date)
+    last_evening_on: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
