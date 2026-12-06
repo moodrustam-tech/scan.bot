@@ -16,7 +16,8 @@ jobs:
     steps:
       - name: Call /cron/tick
         env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          # CRDN_SECRET: the secret was first saved under this misspelt name; either one works.
+          CRON_SECRET: ${{ secrets.CRON_SECRET || secrets.CRDN_SECRET }}
         run: |
           if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET is not set"; exit 1; fi
           # The first request may wait ~50 s while Render wakes the service.
