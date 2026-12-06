@@ -48,12 +48,17 @@ def render_analysis(base: FoodAnalysis, tr: Translator, multiplier: float = 1.0)
         """compact: 0 = full, 1 = no ingredients/GL, 2 = one item per list, 3 = shorter items."""
         item_limit = 60 if compact >= 3 else ITEM_MAX
         n_items = 1 if compact >= 2 else 2
-        lines = [tr("res_title", name=_e(r.dish.name, 80), conf=r.dish.confidence)]
-        portion = tr("res_portion", min=_g(r.portion_g.min), max=_g(r.portion_g.max))
+        label = r.source == "label"
+        if label:
+            lines = [tr("res_title_label", name=_e(r.dish.name, 80))]
+            portion = tr("res_portion_label", g=_n(r.portion_g.best))
+        else:
+            lines = [tr("res_title", name=_e(r.dish.name, 80), conf=r.dish.confidence)]
+            portion = tr("res_portion", min=_g(r.portion_g.min), max=_g(r.portion_g.max))
         if multiplier != 1:
             portion += tr("res_multiplier", m=_fmt_mult(multiplier))
         lines.append(portion)
-        lines.append(tr("res_energy", kcal=_kcal(r.kcal.best), p=_n(r.protein_g), f=_n(r.fat_g), c=_n(r.carbs_g)))
+        lines.append(tr("res_energy", kcal=_n(r.kcal.best) if label else _kcal(r.kcal.best), p=_n(r.protein_g), f=_n(r.fat_g), c=_n(r.carbs_g)))
         extras = []
         if r.sugar_g is not None:
             extras.append(tr("res_sugar", v=_n(r.sugar_g)))
@@ -80,12 +85,12 @@ def render_analysis(base: FoodAnalysis, tr: Translator, multiplier: float = 1.0)
             lines.append(tr("res_tip", v="; ".join(_e(t, item_limit) for t in r.tips[:n_items])))
         if r.medical_note:
             lines.append(tr("res_medical", v=_e(r.medical_note, 150)))
-        if r.dish.confidence < LOW_CONFIDENCE:
+        if r.dish.confidence < LOW_CONFIDENCE and not label:
             names = [r.dish.name] + [a.name for a in r.alternatives[:2]]
             options = f" {tr('res_or')} ".join(_e(n, 40) for n in names)
             lines.append(tr("res_clarify", options=options))
         lines.append("")
-        lines.append(tr("res_disclaimer"))
+        lines.append(tr("res_disclaimer_label" if label else "res_disclaimer"))
         return "\n".join(lines)
 
     text = build(0)

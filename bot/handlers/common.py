@@ -7,7 +7,8 @@ from aiogram.types import CallbackQuery, Message
 from bot.db.models import User
 from bot.db.repo import UserRepo
 from bot.i18n import Translator
-from bot.keyboards import DeleteCb, LangCb, delete_kb, lang_kb, onb_offer_kb
+from bot.config import Settings
+from bot.keyboards import DeleteCb, LangCb, channel_kb, delete_kb, lang_kb, onb_offer_kb
 
 log = structlog.get_logger()
 router = Router(name="common")
@@ -25,21 +26,22 @@ async def cmd_lang(message: Message, tr: Translator) -> None:
 
 
 @router.callback_query(LangCb.filter())
-async def on_lang(call: CallbackQuery, callback_data: LangCb, user: User, repo: UserRepo) -> None:
+async def on_lang(call: CallbackQuery, callback_data: LangCb, user: User, repo: UserRepo,
+                  settings: Settings | None = None) -> None:
     await repo.update(user, lang=callback_data.code)
     tr = Translator(callback_data.code)
     await call.answer()
     if call.message:
         await call.message.edit_text(tr("lang_set"))
         if callback_data.after == "start":
-            await call.message.answer(tr("welcome"))
+            await call.message.answer(tr("welcome"), reply_markup=channel_kb(tr, settings.channel_url if settings else ""))
             if not user.onboarded:
                 await call.message.answer(tr("onb_offer"), reply_markup=onb_offer_kb(tr))
 
 
 @router.message(Command("help"))
-async def cmd_help(message: Message, tr: Translator) -> None:
-    await message.answer(tr("help"))
+async def cmd_help(message: Message, tr: Translator, settings: Settings | None = None) -> None:
+    await message.answer(tr("help"), reply_markup=channel_kb(tr, settings.channel_url if settings else ""))
 
 
 @router.message(Command("privacy"))

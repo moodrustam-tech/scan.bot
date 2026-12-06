@@ -34,7 +34,7 @@
   "norm_line": "🎯 Daily target: ~{kcal} kcal | P {p} | F {f} | C {c}",
   "norm_missing": "ℹ️ To calculate your daily target, set sex, age, height and weight.",
   "btn_profile_edit": "✏️ Edit profile",
-  "help": "<b>How to use</b>\n\n📸 Send a food photo (albums work too). Add a caption to clarify: “~300 g”, “no oil”.\n\n/diary — today's and this week's diary\n/profile — profile and daily target\n/premium — unlimited for Stars\n/paysupport — payment help\n/lang — change language\n/privacy — what data is stored\n/delete_me — delete all your data\n\n<i>This bot does not give diagnoses. If you have allergies, diabetes or other conditions, consult a doctor.</i>",
+  "help": "<b>How to use</b>\n\n📸 Send a food photo (albums work too). Add a caption to clarify: “~300 g”, “no oil”.\n\n/diary — today's and this week's diary\n/profile — profile and daily target\n/premium — unlimited for Stars\n/paysupport — payment help\n/lang — change language\n/privacy — what data is stored\n/delete_me — delete all your data\n\n🏷 Packaged food: photograph the barcode or send its digits — I'll use the exact label data, and it doesn't use your limit.\n\n<i>This bot does not give diagnoses. If you have allergies, diabetes or other conditions, consult a doctor.</i>",
   "privacy": "<b>🔒 Privacy</b>\n\nWe store:\n• your Telegram ID and chosen language\n• your profile, if you filled it in (sex, age, height, weight, goal, activity)\n• analysis results (text and numbers) and the Telegram file identifier\n• diary entries and a daily analysis counter\n• if you bought premium: amount, period and Telegram payment id (we never see card details)\n\nWe do <b>not</b> store the photos themselves: they are processed in memory, and EXIF (location etc.) is removed before analysis.\n\nPhotos are sent to the Claude API (Anthropic) for analysis.\n\nDelete all your data: /delete_me",
   "delete_confirm": "⚠️ Delete <b>all</b> your data (profile, analyses, diary)? This cannot be undone.",
   "btn_delete_yes": "🗑 Yes, delete everything",
@@ -135,5 +135,11 @@
   "paysupport_prompt": "Describe the payment problem in one message after the command, for example:\n<code>/paysupport Stars were charged but premium didn't turn on</code>",
   "paysupport_sent": "✅ Your request has been sent. You'll get a reply in this chat.",
   "paysupport_unavailable": "Support is unavailable right now, please try later.",
-  "limit_premium_hint": "⭐ Need more? Unlimited is in /premium"
+  "limit_premium_hint": "⭐ Need more? Unlimited is in /premium",
+  "btn_channel": "📢 Nutrition & longevity channel",
+  "res_barcode": "🏷 <b>Barcode {code}</b> — label data",
+  "barcode_not_found": "🏷 Barcode {code} isn't in the Open Food Facts database.\n\nSend a photo of the product or its nutrition label and I'll estimate from the photo.",
+  "res_title_label": "🍽 <b>{name}</b>",
+  "res_portion_label": "⚖️ Portion: {g} g",
+  "res_disclaimer_label": "<i>Values from the package, via Open Food Facts.</i>"
 }

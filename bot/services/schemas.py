@@ -84,6 +84,8 @@ class FoodAnalysis(BaseModel):
     goal_fit: GoalFit | None = None
     tips: list[str] = Field(default_factory=list)
     medical_note: str | None = None
+    # "label" = exact data from the package (barcode / Open Food Facts), not a photo estimate
+    source: Literal["label"] | None = None
 
     @field_validator("protein_g", "fat_g", "carbs_g", "sugar_g", "fiber_g", "sodium_mg")
     @classmethod

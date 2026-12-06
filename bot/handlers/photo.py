@@ -3,7 +3,10 @@
 from dataclasses import dataclass
 
 import structlog
+import asyncio
+
 from aiogram import Bot, F, Router
+from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +16,8 @@ from bot.db.models import User
 from bot.db.repo import AnalysisRepo
 from bot.handlers.states import FixState
 from bot.i18n import Translator
-from bot.keyboards import premium_buy_kb, result_kb
+from bot.keyboards import channel_kb, premium_buy_kb, result_kb
+from bot.services import barcode
 from bot.services.billing import current_offer
 from bot.middlewares.album import AlbumMiddleware
 from bot.render import render_analysis
@@ -91,12 +95,34 @@ async def on_photo(
             offer = current_offer(settings)
             await message.reply(
                 tr("limit_reached", limit=q.limit) + ("\n\n" + tr("limit_premium_hint") if offer else ""),
-                reply_markup=premium_buy_kb(tr, offer.stars) if offer else None,
+                reply_markup=premium_buy_kb(tr, offer.stars, settings.channel_url) if offer
+                else channel_kb(tr, settings.channel_url),
             )
             return
         await _analyze(message, bot, session, user, tr, settings, vision, messages, files)
     finally:
         locks.release(user.id)
+
+
+async def _send_barcode_result(status: Message, session: AsyncSession, user: User, tr: Translator,
+                               code: str, result, file_ids: str) -> None:
+    analysis = await AnalysisRepo(session).create(user.id, file_ids or f"barcode:{code}", result)
+    await session.commit()
+    log.info("barcode_found", user_id=user.id, code=code)
+    await status.edit_text(tr("res_barcode", code=code) + "\n" + render_analysis(result, tr),
+                           reply_markup=result_kb(analysis.id, tr))
+
+
+@router.message(StateFilter(None), F.text.regexp(barcode.BARCODE_RE.pattern))
+async def on_barcode_text(message: Message, session: AsyncSession, user: User, tr: Translator) -> None:
+    """Barcode typed as digits (e.g. when the camera can't read it)."""
+    code = (message.text or "").strip()
+    status = await message.reply(tr("analyzing"))
+    found = await barcode.lookup(code, user.lang)
+    if not found:
+        await status.edit_text(tr("barcode_not_found", code=code))
+        return
+    await _send_barcode_result(status, session, user, tr, code, found, f"barcode:{code}")
 
 
 def limit_footer(q: Quota, tr: Translator) -> str:
@@ -111,9 +137,21 @@ async def _analyze(message: Message, bot: Bot, session: AsyncSession, user: User
     status = await message.reply(tr("analyzing"))
     try:
         images = []
+        code = None
         for f in files:
             buf = await bot.download(f.file_id)  # BytesIO in memory, never on disk
-            images.append(prepare_image(buf.read(), settings.max_file_mb))
+            raw = buf.read()
+            if code is None:
+                code = await asyncio.to_thread(barcode.decode_barcode, raw)
+            images.append(prepare_image(raw, settings.max_file_mb))
+        if code:
+            # Packaged product: label data from Open Food Facts, no model call, doesn't use the limit.
+            found = await barcode.lookup(code, user.lang)
+            if found:
+                del images
+                await _send_barcode_result(status, session, user, tr, code, found, ",".join(f.unique_id for f in files))
+                return
+            log.info("barcode_unknown", code=code)
         caption = next((m.caption for m in messages if m.caption), None)
         result = await vision.analyze_photos(images, user_context(user, caption))
         del images

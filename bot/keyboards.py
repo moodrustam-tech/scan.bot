@@ -31,9 +31,20 @@ class PremiumCb(CallbackData, prefix="prem"):
     action: str  # buy | info
 
 
-def premium_buy_kb(tr: Translator, stars: int) -> InlineKeyboardMarkup:
+def premium_buy_kb(tr: Translator, stars: int, channel_url: str = "") -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
     kb.button(text=tr("btn_buy", price=stars), callback_data=PremiumCb(action="buy"))
+    if channel_url:
+        kb.button(text=tr("btn_channel"), url=channel_url)
+    kb.adjust(1)
+    return kb.as_markup()
+
+
+def channel_kb(tr: Translator, channel_url: str) -> InlineKeyboardMarkup | None:
+    if not channel_url:
+        return None
+    kb = InlineKeyboardBuilder()
+    kb.button(text=tr("btn_channel"), url=channel_url)
     return kb.as_markup()
 
 
