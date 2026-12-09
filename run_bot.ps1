@@ -20,6 +20,11 @@ try {
         # python -m alembic, not alembic.exe: the .exe launcher hangs on this machine
         cmd /c ".venv\Scripts\python.exe -m alembic upgrade head >> var\bot.log 2>&1"
         cmd /c ".venv\Scripts\python.exe -m bot.main >> var\bot.log 2>&1"
+        if ($LASTEXITCODE -eq 3) {
+            # The bot refused to start: it already runs on the server (webhook set). Do not retry.
+            Add-Content -Path $log -Encoding UTF8 -Value "=== refused at $(Get-Date -Format s): the bot runs on the server, not restarting ==="
+            break
+        }
         Add-Content -Path $log -Encoding UTF8 -Value "=== exited with code $LASTEXITCODE at $(Get-Date -Format s), restarting in 10 s ==="
         Start-Sleep -Seconds 10
     }

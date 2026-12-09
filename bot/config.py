@@ -20,6 +20,9 @@ class Settings(BaseSettings):
 
     bot_token: SecretStr
     run_mode: RunMode = RunMode.POLLING
+    # Polling refuses to start while a webhook is set (the bot runs on the server).
+    # true = take the bot off the server on purpose: the webhook is deleted.
+    force_polling: bool = False
     # Render sets RENDER_EXTERNAL_URL (https://<name>.onrender.com) itself, so on Render
     # WEBHOOK_BASE_URL can stay unset.
     webhook_base_url: str = Field("", validation_alias=AliasChoices("WEBHOOK_BASE_URL", "RENDER_EXTERNAL_URL"))

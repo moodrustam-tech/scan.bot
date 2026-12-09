@@ -1,4 +1,5 @@
 import asyncio
+import sys
 import hashlib
 import re
 from typing import TYPE_CHECKING
@@ -129,7 +130,38 @@ def run_webhook(bot: Bot, dp: Dispatcher, settings: Settings) -> None:
     web.run_app(app, host=settings.web_host, port=settings.web_port, print=None)
 
 
-async def run_polling(bot: Bot, dp: Dispatcher) -> None:
+# Exit code when polling is refused because the bot already runs on the server (webhook set).
+# run_bot.ps1 stops restarting on this code.
+WEBHOOK_ACTIVE_EXIT = 3
+
+
+class WebhookActiveError(RuntimeError):
+    """Polling would delete the server's webhook: the production bot would stop getting messages."""
+
+    def __init__(self, url: str) -> None:
+        super().__init__(url)
+        self.url = url
+
+
+async def ensure_no_webhook(bot: Bot, force: bool = False) -> None:
+    """Refuse polling while a webhook is set (the bot runs on Render).
+
+    Polling starts with delete_webhook, which silently takes messages away from the server;
+    this is how the bot went quiet on 2026-11-29. If Telegram can't be asked, we don't start either.
+    """
+    info = await bot.get_webhook_info()
+    if info.url and not force:
+        raise WebhookActiveError(info.url)
+    if info.url:
+        log.warning("polling_forced_webhook_removed", webhook=info.url)
+
+
+async def run_polling(bot: Bot, dp: Dispatcher, force: bool = False) -> None:
+    try:
+        await ensure_no_webhook(bot, force)
+    except BaseException:
+        await bot.session.close()
+        raise
     await bot.delete_webhook(drop_pending_updates=False)
     await set_commands(bot)
     log.info("polling_started")
@@ -146,8 +178,18 @@ def main() -> None:
     dp = build_dispatcher(settings)
     if settings.run_mode == RunMode.WEBHOOK:
         run_webhook(bot, dp, settings)
-    else:
-        asyncio.run(run_polling(bot, dp))
+        return
+    try:
+        asyncio.run(run_polling(bot, dp, force=settings.force_polling))
+    except WebhookActiveError as e:
+        log.error("polling_refused_webhook_active", webhook=e.url,
+                  hint="the bot runs on the server; do not start it on this computer "
+                       "(set FORCE_POLLING=true only to move the bot off the server on purpose)")
+        print(f"Бот НЕ запущен: он уже работает на сервере ({e.url}). "
+              "Запуск на этом компьютере отключил бы сервер. "
+              "Если вы сознательно переносите бота с сервера, поставьте FORCE_POLLING=true.",
+              file=sys.stderr)
+        sys.exit(WEBHOOK_ACTIVE_EXIT)
 
 
 if __name__ == "__main__":
