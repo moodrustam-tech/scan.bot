@@ -10,7 +10,7 @@ from bot.db.models import Analysis, UsageCounter
 from bot.handlers import photo
 from bot.services import barcode
 from bot.services.barcode import analysis_from_off, decode_barcode
-from tests.test_handlers_photo import TR, fake_vision, photo_message, run_photo
+from tests.test_handlers_photo import SETTINGS, TR, fake_vision, photo_message, run_photo
 
 NUTELLA = {
     "product_name": "Nutella",
@@ -97,6 +97,6 @@ async def test_barcode_typed_as_digits(session, user, found, monkeypatch):
                         AsyncMock(return_value=analysis_from_off(NUTELLA, "ru") if found else None))
     msg, status = photo_message()
     msg.text = "3017620422003"
-    await photo.on_barcode_text(msg, session, user, TR)
+    await photo.on_barcode_text(msg, session, user, TR, SETTINGS)
     text = status.edit_text.call_args.args[0]
     assert ("Nutella" in text) if found else ("не найден" in text)

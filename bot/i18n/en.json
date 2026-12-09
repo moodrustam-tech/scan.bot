@@ -151,5 +151,8 @@
   "rem_morning": "☀️ <b>Good morning!</b> Yesterday:\n🔥 {kcal} kcal | P {p} | F {f} | C {c} · entries: {n}",
   "rem_morning_norm": "🎯 That's {pct}% of your {norm} kcal target.",
   "rem_morning_empty": "☀️ <b>Good morning!</b> Your diary was empty yesterday.\n\nSnap your breakfast — I'll count it in 10 seconds and log it.",
-  "rem_evening": "🌙 Dinner isn't in your diary yet. Send a photo and I'll count and log it.\n\n<i>Turn reminders off: /reminders</i>"
+  "rem_evening": "🌙 Dinner isn't in your diary yet. Send a photo and I'll count and log it.\n\n<i>Turn reminders off: /reminders</i>",
+  "follow_channel": "📢 Enjoying the bot? Our Telegram channel has dish breakdowns and tips on nutrition and longevity. Subscribe so you don't miss them!",
+  "follow_instagram": "📸 That's 3 scans already! Our Instagram has short videos about calories in favourite dishes and healthy habits. Follow us!",
+  "btn_instagram": "📸 Follow on Instagram"
 }

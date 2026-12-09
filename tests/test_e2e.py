@@ -120,13 +120,16 @@ async def test_full_user_journey(env):
     await feed.press(LangCb(code="ru", after="start").pack())
     assert any("FoodScan" in t for t in tg.texts())
 
-    # 1. Plov with a caption -> card with buttons
+    # 1. Plov with a caption -> card with buttons, then the one-time invite to the channel
     await feed.photo(caption="порция ~350 г")
     texts = tg.texts()
-    assert texts[-2] == "Анализирую… 🔍"
-    assert "Плов узбекский" in texts[-1] and "±20–30%" in texts[-1]
-    edit = tg.requests[-1]
+    assert texts[-3] == "Анализирую… 🔍"
+    assert "Плов узбекский" in texts[-2] and "±20–30%" in texts[-2]
+    edit = tg.requests[-2]
     assert isinstance(edit, EditMessageText) and edit.reply_markup is not None
+    invite = tg.requests[-1]
+    assert isinstance(invite, SendMessage) and "Telegram-канале" in invite.text
+    assert invite.reply_markup.inline_keyboard[0][0].url == "https://t.me/zhit_dolgo_vkusno"
     sent_to_claude = claude.calls[-1]["messages"][0]["content"]
     assert sent_to_claude[0]["type"] == "image" and "порция ~350 г" in sent_to_claude[-1]["text"]
 
@@ -170,9 +173,11 @@ async def test_full_user_journey(env):
     await feed(message=Message(message_id=999, date=datetime.now(), chat=CHAT, from_user=ME, successful_payment=paid))
     assert "Спасибо! Премиум активен до" in tg.last_text()
 
-    # Premium lifts the limit
+    # Premium lifts the limit; this is the 3rd saved scan, so the Instagram invite follows the card
     await feed.photo()
-    assert "Цезарь" in tg.last_text() and "Осталось" not in tg.last_text()
+    card, invite = tg.texts()[-2:]
+    assert "Цезарь" in card and "Осталось" not in card
+    assert "Instagram" in invite and "instagram.com" in tg.requests[-1].reply_markup.inline_keyboard[0][0].url
     assert len(claude.calls) == 7
     await feed.text("/profile")
     assert "Анализов сегодня: 4 (без ограничений)" in tg.last_text() and "Премиум активен до" in tg.last_text()

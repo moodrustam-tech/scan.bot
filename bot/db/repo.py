@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bot.db.models import Analysis, DiaryEntry, Payment, UsageCounter, User
@@ -80,6 +80,9 @@ class AnalysisRepo:
         self.s.add(a)
         await self.s.flush()
         return a
+
+    async def count_for_user(self, user_id: int) -> int:
+        return await self.s.scalar(select(func.count()).select_from(Analysis).where(Analysis.user_id == user_id)) or 0
 
     async def get_for_user(self, analysis_id: int, user_id: int) -> Analysis | None:
         a = await self.s.get(Analysis, analysis_id)

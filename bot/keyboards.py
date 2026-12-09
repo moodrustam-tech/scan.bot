@@ -60,6 +60,14 @@ def channel_kb(tr: Translator, channel_url: str) -> InlineKeyboardMarkup | None:
     return kb.as_markup()
 
 
+def instagram_kb(tr: Translator, instagram_url: str) -> InlineKeyboardMarkup | None:
+    if not instagram_url:
+        return None
+    kb = InlineKeyboardBuilder()
+    kb.button(text=tr("btn_instagram"), url=instagram_url)
+    return kb.as_markup()
+
+
 def premium_info_kb(tr: Translator) -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
     kb.button(text=tr("btn_premium"), callback_data=PremiumCb(action="info"))

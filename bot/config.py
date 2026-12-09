@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     cron_secret: SecretStr = SecretStr("")
     # Partner Telegram channel shown as a button (welcome, /help, limit reached). Empty = no button.
     channel_url: str = "https://t.me/zhit_dolgo_vkusno"
+    # Instagram profile suggested after the user's 3rd scan. Empty = no suggestion.
+    instagram_url: str = "https://www.instagram.com/lets_lose_weight_with_pleasure/"
     # Defines "today" for the diary and the daily limit. Telegram doesn't expose user time zones.
     timezone: str = "Asia/Tashkent"
 

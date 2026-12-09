@@ -151,5 +151,8 @@
   "rem_morning": "☀️ <b>Xayrli tong!</b> Kechagi kun yakunlari:\n🔥 {kcal} kkal | O {p} | Y {f} | U {c} · yozuvlar: {n}",
   "rem_morning_norm": "🎯 Bu sizning {norm} kkal me'yoringizning {pct}%.",
   "rem_morning_empty": "☀️ <b>Xayrli tong!</b> Kecha kundalikda yozuv bo'lmadi.\n\nNonushtani suratga oling — 10 soniyada KBJU hisoblab, kundalikka qo'shaman.",
-  "rem_evening": "🌙 Kechki ovqat hali kundalikda yo'q. Rasm yuboring — hisoblab, qo'shaman.\n\n<i>Eslatmalarni o'chirish: /reminders</i>"
+  "rem_evening": "🌙 Kechki ovqat hali kundalikda yo'q. Rasm yuboring — hisoblab, qo'shaman.\n\n<i>Eslatmalarni o'chirish: /reminders</i>",
+  "follow_channel": "📢 Bot yoqdimi? Telegram kanalimizda taomlar tahlili, ovqatlanish va uzoq umr bo'yicha maslahatlar bor. O'tkazib yubormaslik uchun obuna bo'ling!",
+  "follow_instagram": "📸 Sizda allaqachon 3 ta skan! Instagram sahifamizda sevimli taomlardagi kaloriyalar va sog'lom odatlar haqida qisqa videolar bor. Obuna bo'ling!",
+  "btn_instagram": "📸 Instagramda obuna bo'lish"
 }

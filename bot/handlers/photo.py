@@ -16,7 +16,7 @@ from bot.db.models import User
 from bot.db.repo import AnalysisRepo
 from bot.handlers.states import FixState
 from bot.i18n import Translator
-from bot.keyboards import channel_kb, premium_buy_kb, result_kb
+from bot.keyboards import channel_kb, instagram_kb, premium_buy_kb, result_kb
 from bot.services import barcode
 from bot.services.billing import current_offer
 from bot.middlewares.album import AlbumMiddleware
@@ -104,17 +104,44 @@ async def on_photo(
         locks.release(user.id)
 
 
+CHANNEL_AFTER_SCANS = 1  # suggest the Telegram channel after the user's 1st scan
+INSTAGRAM_AFTER_SCANS = 3  # suggest the Instagram profile after the 3rd scan
+
+
+async def suggest_follow(status: Message, session: AsyncSession, user: User, tr: Translator,
+                         settings: Settings) -> None:
+    """After a scan (photo or barcode) is saved: one-time invites to the channel and to Instagram.
+
+    "Scans" are the user's saved results (analyses), so the invite comes exactly once at the 1st and 3rd.
+    Sent as a separate message so the result card and its buttons stay untouched.
+    """
+    scans = await AnalysisRepo(session).count_for_user(user.id)
+    if scans == CHANNEL_AFTER_SCANS and settings.channel_url:
+        text, kb = tr("follow_channel"), channel_kb(tr, settings.channel_url)
+    elif scans == INSTAGRAM_AFTER_SCANS and settings.instagram_url:
+        text, kb = tr("follow_instagram"), instagram_kb(tr, settings.instagram_url)
+    else:
+        return
+    try:
+        await status.answer(text, reply_markup=kb)
+        log.info("follow_suggested", user_id=user.id, scans=scans)
+    except Exception:  # an invite must never break the scan itself
+        log.exception("follow_suggest_failed", user_id=user.id)
+
+
 async def _send_barcode_result(status: Message, session: AsyncSession, user: User, tr: Translator,
-                               code: str, result, file_ids: str) -> None:
+                               settings: Settings, code: str, result, file_ids: str) -> None:
     analysis = await AnalysisRepo(session).create(user.id, file_ids or f"barcode:{code}", result)
     await session.commit()
     log.info("barcode_found", user_id=user.id, code=code)
     await status.edit_text(tr("res_barcode", code=code) + "\n" + render_analysis(result, tr),
                            reply_markup=result_kb(analysis.id, tr))
+    await suggest_follow(status, session, user, tr, settings)
 
 
 @router.message(StateFilter(None), F.text.regexp(barcode.BARCODE_RE.pattern))
-async def on_barcode_text(message: Message, session: AsyncSession, user: User, tr: Translator) -> None:
+async def on_barcode_text(message: Message, session: AsyncSession, user: User, tr: Translator,
+                          settings: Settings) -> None:
     """Barcode typed as digits (e.g. when the camera can't read it)."""
     code = (message.text or "").strip()
     status = await message.reply(tr("analyzing"))
@@ -122,7 +149,7 @@ async def on_barcode_text(message: Message, session: AsyncSession, user: User, t
     if not found:
         await status.edit_text(tr("barcode_not_found", code=code))
         return
-    await _send_barcode_result(status, session, user, tr, code, found, f"barcode:{code}")
+    await _send_barcode_result(status, session, user, tr, settings, code, found, f"barcode:{code}")
 
 
 def limit_footer(q: Quota, tr: Translator) -> str:
@@ -149,7 +176,8 @@ async def _analyze(message: Message, bot: Bot, session: AsyncSession, user: User
             found = await barcode.lookup(code, user.lang)
             if found:
                 del images
-                await _send_barcode_result(status, session, user, tr, code, found, ",".join(f.unique_id for f in files))
+                await _send_barcode_result(status, session, user, tr, settings, code, found,
+                                           ",".join(f.unique_id for f in files))
                 return
             log.info("barcode_unknown", code=code)
         caption = next((m.caption for m in messages if m.caption), None)
@@ -167,6 +195,7 @@ async def _analyze(message: Message, bot: Bot, session: AsyncSession, user: User
         await session.commit()  # make it visible to button callbacks right away
         await status.edit_text(render_analysis(result, tr) + limit_footer(q, tr),
                                reply_markup=result_kb(analysis.id, tr))
+        await suggest_follow(status, session, user, tr, settings)
     except ImageError as e:
         await status.edit_text(tr(f"err_{e.code}", mb=settings.max_file_mb))
     except VisionError as e:
