@@ -1,8 +1,8 @@
 """Opt-in reminders: a morning summary of yesterday's diary and an evening "add your dinner" nudge.
 
-Render's free plan sleeps when idle, so nothing runs on a timer inside the bot. An external cron
-(GitHub Actions, hourly) calls POST /cron/tick; `run_tick` sends whatever is due in the current
-local hour and remembers the day, so extra or repeated calls never send twice.
+The server calls `run_tick` every 10 minutes (bot/main.py); UptimeRobot keeps Render's free plan awake.
+GitHub Actions also calls POST /cron/tick as a backup, but often hours late. `run_tick` sends whatever
+is due in the current local hour and remembers the day, so extra or repeated calls never send twice.
 """
 
 from __future__ import annotations

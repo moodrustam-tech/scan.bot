@@ -17,16 +17,22 @@ from bot.handlers import build_router
 from bot.i18n import LANGS, LOCALES
 from bot.log_setup import setup_logging
 from bot.middlewares import DbSessionMiddleware, UserMiddleware
+from bot.services import reminders
 from bot.services.locks import UserLocks
 from bot.services.nutrition import NutritionTable
 from bot.services.vision import VisionClient
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
     from aiohttp import web
 
 log = structlog.get_logger()
 
 COMMANDS = ("start", "diary", "profile", "reminders", "premium", "lang", "help", "privacy", "paysupport")
+
+# GitHub's hourly cron really fires every 4-8 h, so the server checks for due reminders itself.
+REMINDER_EVERY_S = 600
 
 
 def build_dispatcher(settings: Settings) -> Dispatcher:
@@ -98,21 +104,39 @@ def build_webhook_app(bot: Bot, dp: Dispatcher, settings: Settings) -> "web.Appl
 
     cron_secret = settings.cron_secret.get_secret_value()
 
+    tick_lock = asyncio.Lock()  # the timer and /cron/tick must not send the same reminder twice
+
+    async def tick() -> "reminders.TickResult":
+        async with tick_lock:
+            return await reminders.run_tick(bot, make_sessionmaker(dp["engine"]), settings)
+
+    async def reminder_loop() -> None:
+        while True:
+            try:
+                await tick()
+            except Exception:
+                log.exception("reminder_tick_failed")
+            await asyncio.sleep(REMINDER_EVERY_S)
+
+    async def reminder_timer(_app: "web.Application") -> "AsyncIterator[None]":
+        task = asyncio.create_task(reminder_loop())
+        yield
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
     async def cron_tick(request: "web.Request") -> "web.Response":
         import hmac
-
-        from bot.db.session import make_sessionmaker
-        from bot.services.reminders import run_tick
 
         given = request.headers.get("X-Cron-Secret", "")
         if not cron_secret or not hmac.compare_digest(given, cron_secret):
             return web.Response(status=401, text="unauthorized")
-        res = await run_tick(bot, make_sessionmaker(dp["engine"]), settings)
+        res = await tick()
         return web.json_response({"morning": res.morning, "evening": res.evening, "skipped": res.skipped,
                                   "blocked": res.blocked, "errors": len(res.errors)})
 
     dp.startup.register(on_startup)
     app = web.Application()
+    app.cleanup_ctx.append(reminder_timer)
     app.router.add_post("/cron/tick", cron_tick)
     app.router.add_get("/", health)
     app.router.add_get("/healthz", health)

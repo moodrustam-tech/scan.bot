@@ -1,4 +1,5 @@
-# Wakes the bot on Render's free plan once an hour and lets it send due reminders
+# Backup for the bot's own 10-minute timer (GitHub often runs this hours late): wakes the bot on
+# Render's free plan and lets it send due reminders
 # (morning summary 9:00, dinner nudge 20:00, Asia/Tashkent). The bot remembers what it sent,
 # so a delayed or repeated run never sends twice.
 # Needs repository secret CRON_SECRET, equal to CRON_SECRET in Render's environment.

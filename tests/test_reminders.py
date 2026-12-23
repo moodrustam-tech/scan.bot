@@ -148,3 +148,30 @@ async def test_cron_endpoint_requires_secret(monkeypatch):
         r = await client.post("/cron/tick", headers={"X-Cron-Secret": "s3cret"})
         assert r.status == 200 and (await r.json())["morning"] == 2
     assert calls == [1]
+
+
+async def test_server_timer_ticks_by_itself_and_survives_errors(monkeypatch):
+    import asyncio
+
+    from bot import main
+
+    calls, enough = [], asyncio.Event()
+
+    async def flaky_tick(bot, maker, settings, now=None):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("db is waking up")
+        enough.set()
+
+    monkeypatch.setattr("bot.services.reminders.run_tick", flaky_tick)
+    monkeypatch.setattr(main, "REMINDER_EVERY_S", 0.01)
+    settings = Settings(bot_token="1:x", run_mode="webhook", webhook_base_url="https://x.example",
+                        database_url="sqlite+aiosqlite:///:memory:")
+    app = main.build_webhook_app(MagicMock(), main.build_dispatcher(settings), settings)
+    timer = app.cleanup_ctx[0](app)
+    await anext(timer)
+    await asyncio.wait_for(enough.wait(), 5)
+    await anext(timer, None)  # shutdown cancels the timer
+    stopped_at = len(calls)
+    await asyncio.sleep(0.05)
+    assert len(calls) == stopped_at
