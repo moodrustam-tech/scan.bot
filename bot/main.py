@@ -2,6 +2,7 @@ import asyncio
 import sys
 import hashlib
 import re
+import time
 from typing import TYPE_CHECKING
 
 import structlog
@@ -23,7 +24,7 @@ from bot.services.nutrition import NutritionTable
 from bot.services.vision import VisionClient
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncIterator, Awaitable, Callable
 
     from aiohttp import web
 
@@ -33,6 +34,28 @@ COMMANDS = ("start", "diary", "profile", "reminders", "premium", "lang", "help",
 
 # GitHub's hourly cron really fires every 4-8 h, so the server checks for due reminders itself.
 REMINDER_EVERY_S = 600
+ALERT_EVERY_S = 6 * 3600  # the same Claude account problem is reported to the admins this often
+
+
+def admin_alerter(bot: Bot, settings: Settings) -> "Callable[[str], Awaitable[None]]":
+    sent_at: dict[str, float] = {}
+
+    async def alert(problem: str) -> None:
+        now = time.monotonic()
+        if problem in sent_at and now - sent_at[problem] < ALERT_EVERY_S:
+            return
+        sent_at[problem] = now  # before sending: parallel failures must not send copies
+        delivered = False
+        for admin_id in settings.admin_id_set:
+            try:
+                await bot.send_message(admin_id, f"🚨 Анализ фото не работает: {problem}", request_timeout=10)
+                delivered = True
+            except Exception:  # an alert must never break the reply to the user
+                log.warning("admin_alert_failed", admin_id=admin_id, exc_info=True)
+        if not delivered:
+            del sent_at[problem]  # try again on the next failure
+
+    return alert
 
 
 def build_dispatcher(settings: Settings) -> Dispatcher:
@@ -89,6 +112,7 @@ def build_webhook_app(bot: Bot, dp: Dispatcher, settings: Settings) -> "web.Appl
     if not settings.webhook_base_url:
         raise SystemExit("RUN_MODE=webhook needs WEBHOOK_BASE_URL (on Render it comes from RENDER_EXTERNAL_URL)")
     secret = telegram_secret(settings.webhook_secret.get_secret_value())
+    dp["vision"].on_account_problem = admin_alerter(bot, settings)
 
     async def on_startup(bot: Bot) -> None:
         await set_commands(bot)

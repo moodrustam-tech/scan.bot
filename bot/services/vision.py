@@ -6,6 +6,7 @@ import asyncio
 import base64
 import json
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -36,6 +37,22 @@ class VisionError(Exception):
 
 class _InvalidOutput(Exception):
     pass
+
+
+def account_problem(status: int, message: str) -> str | None:
+    """Russian text for the admins if only they can fix this API error (key, money, model), else None."""
+    text = message.lower()
+    if status == 401:
+        return "ключ API недействителен. Создайте новый и замените ANTHROPIC_API_KEY в Render → Environment."
+    if status == 402 or "credit balance" in text:
+        return "закончились деньги на балансе Claude. Пополните его в разделе Billing на platform.claude.com."
+    if "usage limit" in text:
+        return "достигнут лимит расходов Claude. Поднимите его в разделе Limits на platform.claude.com."
+    if status == 403:
+        return "у ключа API нет доступа. Проверьте ключ и аккаунт на platform.claude.com."
+    if status == 404:
+        return "модель недоступна. Проверьте CLAUDE_MODEL в Render → Environment."
+    return None
 
 
 @dataclass(frozen=True)
@@ -125,6 +142,8 @@ class VisionClient:
         self.refusal_fallback = refusal_fallback
         self.backoff_base_s = backoff_base_s
         self.nutrition = nutrition
+        # Called with a text for the admins when analysis is down until they act.
+        self.on_account_problem: Callable[[str], Awaitable[None]] | None = None
         if ingredient_keys is None and nutrition is not None:
             ingredient_keys = nutrition.keys()
         self.system_prompt = load_system_prompt(ingredient_keys)
@@ -162,6 +181,9 @@ class VisionClient:
                     last_kind, last_detail = "unavailable", f"HTTP {e.status_code}"
                 else:  # 4xx: our request/config is wrong, retrying won't help
                     log.error("vision_client_error", op=op, status=e.status_code, error=str(e))
+                    problem = account_problem(e.status_code, str(e))
+                    if problem and self.on_account_problem:
+                        await self.on_account_problem(problem)
                     raise VisionError("unavailable", f"HTTP {e.status_code}") from e
             log.warning("vision_retry", op=op, attempt=attempt, kind=last_kind, detail=last_detail[:300])
         raise VisionError(last_kind, last_detail)
