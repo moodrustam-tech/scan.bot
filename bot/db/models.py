@@ -46,6 +46,10 @@ class User(Base):
     remind_evening: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     last_morning_on: Mapped[date | None] = mapped_column(Date)
     last_evening_on: Mapped[date | None] = mapped_column(Date)
+    # Invitations: who shared the link, whether both got the bonus, and extra photos beyond the daily limit.
+    referred_by: Mapped[int | None] = mapped_column(BigInteger)
+    referral_rewarded: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    bonus_scans: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow

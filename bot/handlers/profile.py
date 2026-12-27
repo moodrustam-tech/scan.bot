@@ -20,6 +20,8 @@ async def cmd_profile(message: Message, session: AsyncSession, user: User, tr: T
     q = await quota(session, user, settings)
     usage = (tr("usage_unlimited", used=q.used) if q.limit is None
              else tr("usage_line", used=q.used, limit=q.limit))
+    if q.bonus:
+        usage += "\n" + tr("bonus_left", n=q.bonus)
     until = plan_until(user)
     if until:
         usage += "\n" + tr("premium_active", date=until.astimezone(settings.tz).strftime("%d.%m.%Y"))

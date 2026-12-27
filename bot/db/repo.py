@@ -1,12 +1,13 @@
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bot.db.models import Analysis, DiaryEntry, Payment, UsageCounter, User
 from bot.services.schemas import FoodAnalysis
 
+REFERRAL_BONUS = 3  # extra photos for both the inviter and the friend
 PROFILE_FIELDS = {"sex", "age", "height_cm", "weight_kg", "goal", "activity"}
 
 
@@ -36,10 +37,37 @@ class UserRepo:
         await self.s.flush()
         return user
 
+    async def set_referrer(self, user: User, inviter_id: int) -> bool:
+        """Remembers who invited the user. Only for people who haven't scanned anything yet."""
+        if (user.referred_by or inviter_id == user.id or await self.get(inviter_id) is None
+                or await AnalysisRepo(self.s).count_for_user(user.id)):
+            return False
+        user.referred_by = inviter_id
+        await self.s.flush()
+        return True
+
+    async def add_bonus(self, user_id: int, n: int) -> None:
+        # Added in SQL: the inviter may be spending a bonus photo in another session right now.
+        await self.s.execute(update(User).where(User.id == user_id).values(bonus_scans=User.bonus_scans + n))
+
+    async def pay_referral(self, user: User) -> User | None:
+        """Once per invited user: bonus photos to both. Returns the inviter to notify."""
+        if not user.referred_by or user.referral_rewarded:
+            return None
+        inviter = await self.get(user.referred_by)
+        if inviter is None:
+            return None
+        user.referral_rewarded = True
+        await self.s.flush()
+        await self.add_bonus(user.id, REFERRAL_BONUS)
+        await self.add_bonus(inviter.id, REFERRAL_BONUS)
+        return inviter
+
     async def delete_all(self, user_id: int) -> bool:
         """Full GDPR-style wipe. Explicit deletes so it works even without FK cascade."""
         for model in (DiaryEntry, Analysis, UsageCounter, Payment):
             await self.s.execute(delete(model).where(model.user_id == user_id))
+        await self.s.execute(update(User).where(User.referred_by == user_id).values(referred_by=None))
         res = await self.s.execute(delete(User).where(User.id == user_id))
         await self.s.flush()
         return (res.rowcount or 0) > 0

@@ -1,11 +1,13 @@
+import re
+
 import structlog
 from aiogram import Router
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
 from bot.db.models import User
-from bot.db.repo import UserRepo
+from bot.db.repo import REFERRAL_BONUS, UserRepo
 from bot.i18n import Translator
 from bot.config import Settings
 from bot.keyboards import DeleteCb, LangCb, channel_kb, delete_kb, lang_kb, onb_offer_kb
@@ -15,8 +17,12 @@ router = Router(name="common")
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message, state: FSMContext, tr: Translator) -> None:
+async def cmd_start(message: Message, state: FSMContext, tr: Translator, command: CommandObject, user: User,
+                    repo: UserRepo) -> None:
     await state.clear()
+    ref = re.fullmatch(r"ref_([0-9]{1,15})", command.args or "")
+    if ref and await repo.set_referrer(user, int(ref[1])):
+        await message.answer(tr("ref_welcome", n=REFERRAL_BONUS))
     await message.answer(tr("lang_choose"), reply_markup=lang_kb(after="start"))
 
 

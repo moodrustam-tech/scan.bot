@@ -38,7 +38,7 @@ async def on_result_button(
     if action == "portion":
         await call.message.edit_reply_markup(reply_markup=portion_kb(a.id, a.multiplier, tr))
     elif action == "back":
-        await call.message.edit_reply_markup(reply_markup=result_kb(a.id, tr))
+        await call.message.edit_reply_markup(reply_markup=result_kb(a, tr))
     elif action == "mult":
         if callback_data.m not in MULTIPLIERS:
             await call.answer()
@@ -46,9 +46,9 @@ async def on_result_button(
         if callback_data.m != a.multiplier:
             await repo.update(a, multiplier=callback_data.m)
             await call.message.edit_text(render_analysis(base_result(a), tr, a.multiplier),
-                                         reply_markup=result_kb(a.id, tr))
+                                         reply_markup=result_kb(a, tr))
         else:
-            await call.message.edit_reply_markup(reply_markup=result_kb(a.id, tr))
+            await call.message.edit_reply_markup(reply_markup=result_kb(a, tr))
     elif action == "diary":
         _, created = await DiaryRepo(session).add_from_analysis(a)
         await call.answer(tr("diary_added" if created else "diary_exists"))
@@ -96,7 +96,7 @@ async def on_fix_text(
         await repo.update(a, result=new, multiplier=1.0)
         await session.commit()
         await state.clear()
-        await status.edit_text(render_analysis(new, tr), reply_markup=result_kb(a.id, tr))
+        await status.edit_text(render_analysis(new, tr), reply_markup=result_kb(a, tr))
         with contextlib.suppress(TelegramBadRequest):  # retire buttons on the outdated card
             await bot.edit_message_reply_markup(chat_id=message.chat.id, message_id=data["msg_id"], reply_markup=None)
     except VisionError as e:

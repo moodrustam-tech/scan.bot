@@ -35,7 +35,7 @@
   "norm_missing": "ℹ️ To calculate your daily target, set sex, age, height and weight.",
   "btn_profile_edit": "✏️ Edit profile",
   "help": "<b>How to use</b>\n\n📸 Send a food photo (albums work too). Add a caption to clarify: “~300 g”, “no oil”.\n\n/diary — today's and this week's diary\n/profile — profile and daily target\n/reminders — morning summary and dinner reminder\n/premium — unlimited for Stars\n/paysupport — payment help\n/lang — change language\n/privacy — what data is stored\n/delete_me — delete all your data\n\n🏷 Packaged food: photograph the barcode or send its digits — I'll use the exact label data, and it doesn't use your limit.\n\n<i>This bot does not give diagnoses. If you have allergies, diabetes or other conditions, consult a doctor.</i>",
-  "privacy": "<b>🔒 Privacy</b>\n\nWe store:\n• your Telegram ID and chosen language\n• your profile, if you filled it in (sex, age, height, weight, goal, activity)\n• analysis results (text and numbers) and the Telegram file identifier\n• diary entries and a daily analysis counter\n• if you bought premium: amount, period and Telegram payment id (we never see card details)\n\nWe do <b>not</b> store the photos themselves: they are processed in memory, and EXIF (location etc.) is removed before analysis.\n\nPhotos are sent to the Claude API (Anthropic) for analysis.\n\nDelete all your data: /delete_me",
+  "privacy": "<b>🔒 Privacy</b>\n\nWe store:\n• your Telegram ID and chosen language\n• your profile, if you filled it in (sex, age, height, weight, goal, activity)\n• analysis results (text and numbers) and the Telegram file identifier\n• diary entries and a daily analysis counter\n• who invited you, if you came by a friend's link, and your number of bonus photos\n• if you bought premium: amount, period and Telegram payment id (we never see card details)\n\nWe do <b>not</b> store the photos themselves: they are processed in memory, and EXIF (location etc.) is removed before analysis.\n\nPhotos are sent to the Claude API (Anthropic) for analysis.\n\nDelete all your data: /delete_me",
   "delete_confirm": "⚠️ Delete <b>all</b> your data (profile, analyses, diary)? This cannot be undone.",
   "btn_delete_yes": "🗑 Yes, delete everything",
   "btn_cancel": "Cancel",
@@ -154,5 +154,12 @@
   "rem_evening": "🌙 Dinner isn't in your diary yet. Send a photo and I'll count and log it.\n\n<i>Turn reminders off: /reminders</i>",
   "follow_channel": "📢 Enjoying the bot? Our Telegram channel has dish breakdowns and tips on nutrition and longevity. Subscribe so you don't miss them!",
   "follow_instagram": "📸 That's 5 scans already! Our Instagram has short videos about calories in favourite dishes and healthy habits. Follow us!",
-  "btn_instagram": "📸 Follow on Instagram"
+  "btn_instagram": "📸 Follow on Instagram",
+  "btn_share": "📤 Share (+{n} photos)",
+  "share_text": "🍽 {dish}: about {kcal} kcal, estimated from a photo by the OshMetr bot.\n\nSend it a photo of your food and we'll both get +{n} free photos 🎁",
+  "ref_welcome": "🎁 A friend invited you! Send your first food photo and you'll both get +{n} free photos.",
+  "ref_bonus_friend": "🎁 You and your friend each got +{n} photos. They're used once the daily limit runs out and never expire.",
+  "ref_bonus_inviter": "🎁 A friend joined with your link and sent their first photo. You got +{n} free photos, and they never expire.",
+  "bonus_left": "🎁 Bonus photos: {n}",
+  "limit_invite_hint": "🎁 Get +{n} more: tap “Share” under any result. The bonus arrives when a new friend sends the bot their first food photo."
 }

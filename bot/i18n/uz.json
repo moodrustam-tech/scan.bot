@@ -35,7 +35,7 @@
   "norm_missing": "ℹ️ Kunlik me'yorni hisoblash uchun jins, yosh, bo'y va vaznni kiriting.",
   "btn_profile_edit": "✏️ Profilni o'zgartirish",
   "help": "<b>Qanday foydalanish</b>\n\n📸 Ovqat rasmini yuboring (albom ham bo'ladi). Izohda aniqlik kiritishingiz mumkin: «~300 g», «yog'siz».\n\n/diary — bugungi va haftalik kundalik\n/profile — profil va kunlik me'yor\n/reminders — ertalabki yakun va kechki ovqat eslatmasi\n/premium — Stars evaziga cheksiz\n/paysupport — to'lov bo'yicha yordam\n/lang — tilni o'zgartirish\n/privacy — qanday ma'lumotlar saqlanadi\n/delete_me — barcha ma'lumotlarni o'chirish\n\n🏷 Qadoqlangan mahsulot: shtrix-kodni suratga oling yoki raqamlarini yuboring — qadoqdagi aniq ma'lumotni olaman, bu limitni sarflamaydi.\n\n<i>Bot tashxis qo'ymaydi. Allergiya, diabet va boshqa kasalliklarda shifokor bilan maslahatlashing.</i>",
-  "privacy": "<b>🔒 Maxfiylik</b>\n\nBiz saqlaymiz:\n• Telegram ID va tanlangan til\n• profil, agar to'ldirgan bo'lsangiz (jins, yosh, bo'y, vazn, maqsad, faollik)\n• tahlil natijalari (matn va raqamlar) va Telegram fayl identifikatori\n• kundalik yozuvlari va kunlik tahlillar hisoblagichi\n• premium sotib olgan bo'lsangiz: summa, muddat va Telegram to'lov identifikatori (karta ma'lumotlarini ko'rmaymiz)\n\nRasmlarning o'zini <b>saqlamaymiz</b>: ular xotirada qayta ishlanadi, EXIF (joylashuv va h.k.) tahlildan oldin o'chiriladi.\n\nTahlil uchun rasm Claude API (Anthropic) ga yuboriladi.\n\nBarcha ma'lumotlarni o'chirish: /delete_me",
+  "privacy": "<b>🔒 Maxfiylik</b>\n\nBiz saqlaymiz:\n• Telegram ID va tanlangan til\n• profil, agar to'ldirgan bo'lsangiz (jins, yosh, bo'y, vazn, maqsad, faollik)\n• tahlil natijalari (matn va raqamlar) va Telegram fayl identifikatori\n• kundalik yozuvlari va kunlik tahlillar hisoblagichi\n• do'stingiz havolasi orqali kelgan bo'lsangiz, sizni kim taklif qilgani va bonus rasmlar soni\n• premium sotib olgan bo'lsangiz: summa, muddat va Telegram to'lov identifikatori (karta ma'lumotlarini ko'rmaymiz)\n\nRasmlarning o'zini <b>saqlamaymiz</b>: ular xotirada qayta ishlanadi, EXIF (joylashuv va h.k.) tahlildan oldin o'chiriladi.\n\nTahlil uchun rasm Claude API (Anthropic) ga yuboriladi.\n\nBarcha ma'lumotlarni o'chirish: /delete_me",
   "delete_confirm": "⚠️ <b>Barcha</b> ma'lumotlaringiz (profil, tahlillar, kundalik) o'chirilsinmi? Ularni tiklab bo'lmaydi.",
   "btn_delete_yes": "🗑 Ha, hammasini o'chirish",
   "btn_cancel": "Bekor qilish",
@@ -154,5 +154,12 @@
   "rem_evening": "🌙 Kechki ovqat hali kundalikda yo'q. Rasm yuboring — hisoblab, qo'shaman.\n\n<i>Eslatmalarni o'chirish: /reminders</i>",
   "follow_channel": "📢 Bot yoqdimi? Telegram kanalimizda taomlar tahlili, ovqatlanish va uzoq umr bo'yicha maslahatlar bor. O'tkazib yubormaslik uchun obuna bo'ling!",
   "follow_instagram": "📸 Sizda allaqachon 5 ta skan! Instagram sahifamizda sevimli taomlardagi kaloriyalar va sog'lom odatlar haqida qisqa videolar bor. Obuna bo'ling!",
-  "btn_instagram": "📸 Instagramda obuna bo'lish"
+  "btn_instagram": "📸 Instagramda obuna bo'lish",
+  "btn_share": "📤 Ulashish (+{n} ta rasm)",
+  "share_text": "🍽 {dish}: taxminan {kcal} kkal. OshMetr boti rasm bo'yicha hisobladi.\n\nUnga ovqatingiz rasmini yuboring, ikkalamiz ham +{n} ta bepul rasm olamiz 🎁",
+  "ref_welcome": "🎁 Sizni do'stingiz taklif qildi! Birinchi ovqat rasmini yuboring va ikkalangiz ham +{n} ta bepul rasm olasiz.",
+  "ref_bonus_friend": "🎁 Sizga va do'stingizga +{n} tadan rasm qo'shildi. Ular kunlik limit tugaganda ishlatiladi va muddati cheklanmagan.",
+  "ref_bonus_inviter": "🎁 Do'stingiz havolangiz orqali kelib, birinchi rasmini yubordi. Sizga +{n} ta bepul rasm qo'shildi, muddati cheklanmagan.",
+  "bonus_left": "🎁 Bonus rasmlar: {n} ta",
+  "limit_invite_hint": "🎁 Yana +{n} ta rasm: istalgan natija ostidagi «Ulashish» tugmasini bosing. Yangi do'stingiz botga birinchi ovqat rasmini yuborganda bonus qo'shiladi."
 }

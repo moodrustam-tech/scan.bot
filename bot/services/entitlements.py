@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from bot.config import Settings
 from bot.db.models import User
-from bot.db.repo import UsageRepo
+from bot.db.repo import UsageRepo, UserRepo
 from bot.services.diary import local_today
 
 PREMIUM_PLANS = {"premium"}
@@ -30,10 +30,11 @@ class Entitlements:
 class Quota:
     used: int
     limit: int | None
+    bonus: int = 0  # photos earned by inviting friends, spent after the daily limit
 
     @property
     def allowed(self) -> bool:
-        return self.limit is None or self.used < self.limit
+        return self.limit is None or self.used < self.limit or self.bonus > 0
 
     @property
     def remaining(self) -> int | None:
@@ -60,10 +61,15 @@ def entitlements_for(user: User, settings: Settings, now: datetime | None = None
 
 async def quota(session: AsyncSession, user: User, settings: Settings, now: datetime | None = None) -> Quota:
     used = await UsageRepo(session).get(user.id, local_today(settings.tz, now))
-    return Quota(used, entitlements_for(user, settings, now).daily_limit)
+    await session.refresh(user, ["bonus_scans"])  # another update may have spent or added some since loading
+    return Quota(used, entitlements_for(user, settings, now).daily_limit, user.bonus_scans)
 
 
 async def consume(session: AsyncSession, user: User, settings: Settings, now: datetime | None = None) -> Quota:
     """Counts one analysis. Called only after the model returned a usable answer."""
+    q = await quota(session, user, settings, now)
+    if q.limit is not None and q.used >= q.limit and q.bonus > 0:
+        await UserRepo(session).add_bonus(user.id, -1)
+        return Quota(q.used, q.limit, q.bonus - 1)
     used = await UsageRepo(session).increment(user.id, local_today(settings.tz, now))
-    return Quota(used, entitlements_for(user, settings, now).daily_limit)
+    return Quota(used, q.limit, q.bonus)

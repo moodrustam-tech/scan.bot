@@ -1,11 +1,18 @@
+from urllib.parse import quote, urlencode
+
 from aiogram.enums import ButtonStyle
 from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
+from bot.db.models import Analysis
+from bot.db.repo import REFERRAL_BONUS
 from bot.i18n import LANGS, LOCALES, Translator
 from bot.services.corrections import MULTIPLIERS
 from bot.services.profile import CHOICE_PREFIX, Step
+
+
+BOT_URL = "https://t.me/oshmeter_bot"
 
 
 class LangCb(CallbackData, prefix="lang"):
@@ -108,12 +115,21 @@ def diary_delete_kb(items: list[tuple[int, str]], tr: Translator) -> InlineKeybo
     return kb.as_markup()
 
 
-def result_kb(aid: int, tr: Translator) -> InlineKeyboardMarkup:
+def share_url(a: Analysis, tr: Translator) -> str:
+    """Telegram's own "send to a chat" window with the result and the user's invite link."""
+    text = tr("share_text", dish=a.dish_name[:60], kcal=round(a.kcal), n=REFERRAL_BONUS)
+    return "https://t.me/share/url?" + urlencode(
+        {"url": f"{BOT_URL}?start=ref_{a.user_id}", "text": text}, quote_via=quote)
+
+
+def result_kb(a: Analysis, tr: Translator) -> InlineKeyboardMarkup:
+    aid = a.id
     kb = InlineKeyboardBuilder()
     kb.button(text=tr("btn_fix"), callback_data=ResCb(action="fix", aid=aid))
     kb.button(text=tr("btn_diary"), callback_data=ResCb(action="diary", aid=aid), style=ButtonStyle.SUCCESS)
     kb.button(text=tr("btn_portion"), callback_data=ResCb(action="portion", aid=aid))
-    kb.adjust(2, 1)
+    kb.button(text=tr("btn_share", n=REFERRAL_BONUS), url=share_url(a, tr))
+    kb.adjust(2, 1, 1)
     return kb.as_markup()
 
 

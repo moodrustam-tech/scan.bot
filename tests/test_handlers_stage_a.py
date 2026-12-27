@@ -1,3 +1,5 @@
+from aiogram.filters import CommandObject
+
 from bot.handlers import common, onboarding, profile
 from bot.handlers.onboarding import Onboarding
 from bot.i18n import Translator
@@ -7,10 +9,10 @@ from tests.conftest import make_call, make_message
 TR = Translator("ru")
 
 
-async def test_start_shows_language_picker(state):
+async def test_start_shows_language_picker(state, user, repo):
     await state.set_state(Onboarding.waiting)
     msg = make_message("/start")
-    await common.cmd_start(msg, state, TR)
+    await common.cmd_start(msg, state, TR, CommandObject(command="start"), user, repo)
     assert await state.get_state() is None
     text = msg.answer.call_args.args[0]
     assert "Choose language" in text

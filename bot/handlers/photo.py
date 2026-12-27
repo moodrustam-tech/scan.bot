@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from bot.config import Settings
 from bot.db.models import User
-from bot.db.repo import AnalysisRepo
+from bot.db.repo import REFERRAL_BONUS, AnalysisRepo, UserRepo
 from bot.handlers.states import FixState
 from bot.i18n import Translator
 from bot.keyboards import channel_kb, instagram_kb, premium_buy_kb, result_kb
@@ -94,7 +94,7 @@ async def on_photo(
             log.info("limit_reached", user_id=user.id, used=q.used, limit=q.limit)
             offer = current_offer(settings)
             await message.reply(
-                tr("limit_reached", limit=q.limit) + ("\n\n" + tr("limit_premium_hint") if offer else ""),
+                tr("limit_reached", limit=q.limit) + "\n\n" + tr("limit_invite_hint", n=REFERRAL_BONUS) + ("\n\n" + tr("limit_premium_hint") if offer else ""),
                 reply_markup=premium_buy_kb(tr, offer.stars, settings.channel_url) if offer
                 else channel_kb(tr, settings.channel_url),
             )
@@ -135,7 +135,7 @@ async def _send_barcode_result(status: Message, session: AsyncSession, user: Use
     await session.commit()
     log.info("barcode_found", user_id=user.id, code=code)
     await status.edit_text(tr("res_barcode", code=code) + "\n" + render_analysis(result, tr),
-                           reply_markup=result_kb(analysis.id, tr))
+                           reply_markup=result_kb(analysis, tr))
     await suggest_follow(status, session, user, tr, settings)
 
 
@@ -155,7 +155,17 @@ async def on_barcode_text(message: Message, session: AsyncSession, user: User, t
 def limit_footer(q: Quota, tr: Translator) -> str:
     if q.remaining is None or q.remaining > LOW_REMAINING:
         return ""
-    return "\n\n" + tr("limit_left", left=q.remaining, limit=q.limit)
+    return ("\n\n" + tr("limit_left", left=q.remaining, limit=q.limit)
+            + ("\n" + tr("bonus_left", n=q.bonus) if q.bonus else ""))
+
+
+async def notify_referral(status: Message, bot: Bot, user: User, inviter: User, tr: Translator) -> None:
+    log.info("referral_rewarded", user_id=user.id, inviter_id=inviter.id)
+    try:
+        await status.answer(tr("ref_bonus_friend", n=REFERRAL_BONUS))
+        await bot.send_message(inviter.id, Translator(inviter.lang)("ref_bonus_inviter", n=REFERRAL_BONUS))
+    except Exception:  # e.g. the inviter blocked the bot; the bonus itself is already saved
+        log.exception("referral_notify_failed", user_id=user.id)
 
 
 async def _analyze(message: Message, bot: Bot, session: AsyncSession, user: User, tr: Translator,
@@ -192,9 +202,12 @@ async def _analyze(message: Message, bot: Bot, session: AsyncSession, user: User
             return
         analysis = await AnalysisRepo(session).create(user.id, ",".join(f.unique_id for f in files), result)
         q = await consume(session, user, settings)
+        inviter = await UserRepo(session).pay_referral(user)
         await session.commit()  # make it visible to button callbacks right away
         await status.edit_text(render_analysis(result, tr) + limit_footer(q, tr),
-                               reply_markup=result_kb(analysis.id, tr))
+                               reply_markup=result_kb(analysis, tr))
+        if inviter:
+            await notify_referral(status, bot, user, inviter, tr)
         await suggest_follow(status, session, user, tr, settings)
     except ImageError as e:
         await status.edit_text(tr(f"err_{e.code}", mb=settings.max_file_mb))
