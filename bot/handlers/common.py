@@ -2,6 +2,7 @@ import re
 
 import structlog
 from aiogram import Router
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
@@ -21,8 +22,10 @@ async def cmd_start(message: Message, state: FSMContext, tr: Translator, command
                     repo: UserRepo) -> None:
     await state.clear()
     ref = re.fullmatch(r"ref_([0-9]{1,15})", command.args or "")
-    if ref and await repo.set_referrer(user, int(ref[1])):
-        await message.answer(tr("ref_welcome", n=REFERRAL_BONUS))
+    if ref:
+        accepted = await repo.set_referrer(user, int(ref[1]))
+        log.info("referral_opened", user_id=user.id, inviter_id=int(ref[1]), accepted=accepted)
+        await message.answer(tr("ref_welcome" if accepted else "ref_not_new", n=REFERRAL_BONUS))
     await message.answer(tr("lang_choose"), reply_markup=lang_kb(after="start"))
 
 
@@ -38,7 +41,10 @@ async def on_lang(call: CallbackQuery, callback_data: LangCb, user: User, repo: 
     tr = Translator(callback_data.code)
     await call.answer()
     if call.message:
-        await call.message.edit_text(tr("lang_set"))
+        try:
+            await call.message.edit_text(tr("lang_set"))
+        except TelegramBadRequest:  # double tap: the first tap has already done everything
+            return
         if callback_data.after == "start":
             await call.message.answer(tr("welcome"), reply_markup=channel_kb(tr, settings.channel_url if settings else ""))
             if not user.onboarded:

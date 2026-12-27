@@ -1,17 +1,18 @@
 from urllib.parse import parse_qs, urlparse
 
 import pytest
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import CommandObject
 
 from bot.config import Settings
 from bot.db.repo import AnalysisRepo
 from bot.handlers import common, photo
 from bot.i18n import Translator
-from bot.keyboards import result_kb
+from bot.keyboards import LangCb, result_kb
 from bot.services.entitlements import consume, quota
 from bot.services.locks import UserLocks
 from bot.services.schemas import FoodAnalysis
-from tests.conftest import make_message
+from tests.conftest import make_call, make_message
 from tests.fakes import EMPTY_PLATE, PLOV
 from tests.test_handlers_photo import fake_bot, fake_vision, photo_message
 
@@ -70,15 +71,33 @@ async def test_both_get_bonus_once_after_friends_first_food_photo(session, repo,
     bot.send_message.assert_not_awaited()
 
 
-@pytest.mark.parametrize("args", ["ref_77", "ref_999", "ref_abc", "ref_" + "9" * 40, "hello", None])
+@pytest.mark.parametrize("args", ["ref_abc", "ref_" + "9" * 40, "hello", None])
 async def test_bad_links_are_ignored(repo, friend, state, args):
     texts = await start(friend, repo, state, args)
     assert len(texts) == 1 and friend.referred_by is None
 
 
+@pytest.mark.parametrize("args", ["ref_77", "ref_999"])  # own link, unknown inviter
+async def test_unusable_link_is_explained(repo, friend, state, args):
+    texts = await start(friend, repo, state, args)
+    assert "не начислится" in texts[0] and friend.referred_by is None
+
+
+async def test_link_opened_twice_still_counts(repo, user, friend, state):
+    for _ in range(2):
+        assert "пригласил друг" in (await start(friend, repo, state, "ref_42"))[0]
+
+
+async def test_double_tap_on_language_is_quiet(repo, friend):
+    call = make_call()
+    call.message.edit_text.side_effect = TelegramBadRequest(method=None, message="message is not modified")
+    await common.on_lang(call, LangCb(code="ru", after="start"), friend, repo)
+    call.message.answer.assert_not_awaited()
+
+
 async def test_existing_user_cannot_become_a_referral(session, repo, user, friend, state):
     await AnalysisRepo(session).create(friend.id, "f", FoodAnalysis.model_validate(PLOV))
-    assert len(await start(friend, repo, state, "ref_42")) == 1
+    assert "не начислится" in (await start(friend, repo, state, "ref_42"))[0]
     assert friend.referred_by is None
 
 

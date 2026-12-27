@@ -158,6 +158,7 @@
   "btn_share": "📤 Share (+{n} photos)",
   "share_text": "🍽 {dish}: about {kcal} kcal, estimated from a photo by the OshMetr bot.\n\nSend it a photo of your food and we'll both get +{n} free photos 🎁",
   "ref_welcome": "🎁 A friend invited you! Send your first food photo and you'll both get +{n} free photos.",
+  "ref_not_new": "ℹ️ This link won't give a bonus: it's only for new people who haven't scanned food in the bot yet. Your own link doesn't count either.",
   "ref_bonus_friend": "🎁 You and your friend each got +{n} photos. They're used once the daily limit runs out and never expire.",
   "ref_bonus_inviter": "🎁 A friend joined with your link and sent their first photo. You got +{n} free photos, and they never expire.",
   "bonus_left": "🎁 Bonus photos: {n}",

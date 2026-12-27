@@ -39,6 +39,8 @@ class UserRepo:
 
     async def set_referrer(self, user: User, inviter_id: int) -> bool:
         """Remembers who invited the user. Only for people who haven't scanned anything yet."""
+        if user.referred_by and not user.referral_rewarded:
+            return True  # the link was opened again before the first photo
         if (user.referred_by or inviter_id == user.id or await self.get(inviter_id) is None
                 or await AnalysisRepo(self.s).count_for_user(user.id)):
             return False

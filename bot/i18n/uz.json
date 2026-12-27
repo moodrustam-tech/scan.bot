@@ -158,6 +158,7 @@
   "btn_share": "📤 Ulashish (+{n} ta rasm)",
   "share_text": "🍽 {dish}: taxminan {kcal} kkal. OshMetr boti rasm bo'yicha hisobladi.\n\nUnga ovqatingiz rasmini yuboring, ikkalamiz ham +{n} ta bepul rasm olamiz 🎁",
   "ref_welcome": "🎁 Sizni do'stingiz taklif qildi! Birinchi ovqat rasmini yuboring va ikkalangiz ham +{n} ta bepul rasm olasiz.",
+  "ref_not_new": "ℹ️ Bu havola bo'yicha bonus qo'shilmaydi: u faqat botda hali ovqat skanerlamagan yangi odamlar uchun. O'z havolangiz ham mos kelmaydi.",
   "ref_bonus_friend": "🎁 Sizga va do'stingizga +{n} tadan rasm qo'shildi. Ular kunlik limit tugaganda ishlatiladi va muddati cheklanmagan.",
   "ref_bonus_inviter": "🎁 Do'stingiz havolangiz orqali kelib, birinchi rasmini yubordi. Sizga +{n} ta bepul rasm qo'shildi, muddati cheklanmagan.",
   "bonus_left": "🎁 Bonus rasmlar: {n} ta",
