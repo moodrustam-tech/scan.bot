@@ -1,3 +1,4 @@
+from aiogram.enums import ButtonStyle
 from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
@@ -45,7 +46,7 @@ class PremiumCb(CallbackData, prefix="prem"):
 
 def premium_buy_kb(tr: Translator, stars: int, channel_url: str = "") -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
-    kb.button(text=tr("btn_buy", price=stars), callback_data=PremiumCb(action="buy"))
+    kb.button(text=tr("btn_buy", price=stars), callback_data=PremiumCb(action="buy"), style=ButtonStyle.PRIMARY)
     if channel_url:
         kb.button(text=tr("btn_channel"), url=channel_url)
     kb.adjust(1)
@@ -110,7 +111,7 @@ def diary_delete_kb(items: list[tuple[int, str]], tr: Translator) -> InlineKeybo
 def result_kb(aid: int, tr: Translator) -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
     kb.button(text=tr("btn_fix"), callback_data=ResCb(action="fix", aid=aid))
-    kb.button(text=tr("btn_diary"), callback_data=ResCb(action="diary", aid=aid))
+    kb.button(text=tr("btn_diary"), callback_data=ResCb(action="diary", aid=aid), style=ButtonStyle.SUCCESS)
     kb.button(text=tr("btn_portion"), callback_data=ResCb(action="portion", aid=aid))
     kb.adjust(2, 1)
     return kb.as_markup()
@@ -136,7 +137,7 @@ def lang_kb(after: str = "none") -> InlineKeyboardMarkup:
 
 def onb_offer_kb(tr: Translator) -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
-    kb.button(text=tr("btn_onb_start"), callback_data=OnbCb(step="start", value="-"))
+    kb.button(text=tr("btn_onb_start"), callback_data=OnbCb(step="start", value="-"), style=ButtonStyle.PRIMARY)
     kb.button(text=tr("btn_onb_later"), callback_data=OnbCb(step="later", value="-"))
     kb.adjust(2)
     return kb.as_markup()
@@ -159,7 +160,7 @@ def profile_kb(tr: Translator) -> InlineKeyboardMarkup:
 
 def delete_kb(tr: Translator) -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
-    kb.button(text=tr("btn_delete_yes"), callback_data=DeleteCb(confirm=True))
+    kb.button(text=tr("btn_delete_yes"), callback_data=DeleteCb(confirm=True), style=ButtonStyle.DANGER)
     kb.button(text=tr("btn_cancel"), callback_data=DeleteCb(confirm=False))
     kb.adjust(1)
     return kb.as_markup()

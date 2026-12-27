@@ -118,7 +118,7 @@ async def test_full_user_journey(env):
     await feed.text("/start")
     assert "Выберите язык" in tg.last_text()
     await feed.press(LangCb(code="ru", after="start").pack())
-    assert any("FoodScan" in t for t in tg.texts())
+    assert any("ОшМетр" in t for t in tg.texts())
 
     # 1. Plov with a caption -> card with buttons, no invite yet
     await feed.photo(caption="порция ~350 г")

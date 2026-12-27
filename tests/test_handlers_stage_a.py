@@ -22,7 +22,7 @@ async def test_language_choice_after_start_offers_onboarding(user, repo):
     assert user.lang == "en"
     call.message.edit_text.assert_awaited_with("Language: English ✅")
     sent = [c.args[0] for c in call.message.answer.call_args_list]
-    assert any("FoodScan" in t for t in sent)
+    assert any("OshMetr" in t for t in sent)
     assert any("Set up your profile" in t for t in sent)
 
 

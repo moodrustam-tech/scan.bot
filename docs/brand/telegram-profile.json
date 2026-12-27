@@ -1,0 +1,17 @@
+{
+  "ru": {
+    "name": "ОшМетр: калории по фото",
+    "short_description": "Калории и БЖУ по фото еды за 10 секунд. Плов, манты, лагман и не только. 5 фото в день бесплатно.",
+    "description": "📸 Сфотографируйте еду и узнайте калории, белки, жиры и углеводы.\n\n🍚 Знаю плов, манты, лагман, самсу и блюда других кухонь\n🎯 Подскажу, подходит ли блюдо под вашу цель\n📖 Веду дневник за день и неделю\n🏷 Читаю штрихкоды на упаковках\n\n5 фото в день бесплатно. Фото не храним.\nОценка приблизительная: ±20–30%.\n\nНажмите «Старт» 👇"
+  },
+  "uz": {
+    "name": "OshMetr: rasmdan kaloriya",
+    "short_description": "Ovqat rasmidan 10 soniyada kaloriya va BJU. Osh, manti, lag'mon va boshqalar. Kuniga 5 ta rasm bepul.",
+    "description": "📸 Ovqatni suratga oling va kaloriya, oqsil, yog' hamda uglevodlarni bilib oling.\n\n🍚 Osh, manti, lag'mon, somsa va boshqa taomlarni taniyman\n🎯 Taom maqsadingizga mos kelishini aytaman\n📖 Kunlik va haftalik kundalik yuritaman\n🏷 Qadoqdagi shtrix-kodni o'qiyman\n\nKuniga 5 ta rasm bepul. Rasmlar saqlanmaydi.\nBaho taxminiy: ±20–30%.\n\n«Start» tugmasini bosing 👇"
+  },
+  "en": {
+    "name": "OshMetr: calories by photo",
+    "short_description": "Calories and macros from a food photo in 10 seconds. Plov, manti, lagman and more. 5 free photos a day.",
+    "description": "📸 Snap your food and get calories, protein, fat and carbs.\n\n🍚 I know plov, manti, lagman, samsa and dishes from other cuisines\n🎯 See how well a dish fits your goal\n📖 Daily and weekly food diary\n🏷 Barcode scanning for packaged food\n\n5 free photos a day. Photos are not stored.\nEstimates are approximate: ±20–30%.\n\nTap Start 👇"
+  }
+}
