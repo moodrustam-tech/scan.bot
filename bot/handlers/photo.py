@@ -104,15 +104,15 @@ async def on_photo(
         locks.release(user.id)
 
 
-CHANNEL_AFTER_SCANS = 1  # suggest the Telegram channel after the user's 1st scan
-INSTAGRAM_AFTER_SCANS = 3  # suggest the Instagram profile after the 3rd scan
+CHANNEL_AFTER_SCANS = 3  # suggest the Telegram channel after the user's 3rd scan
+INSTAGRAM_AFTER_SCANS = 5  # suggest the Instagram profile after the 5th scan
 
 
 async def suggest_follow(status: Message, session: AsyncSession, user: User, tr: Translator,
                          settings: Settings) -> None:
     """After a scan (photo or barcode) is saved: one-time invites to the channel and to Instagram.
 
-    "Scans" are the user's saved results (analyses), so the invite comes exactly once at the 1st and 3rd.
+    "Scans" are the user's saved results (analyses), so the invite comes exactly once at the 3rd and 5th.
     Sent as a separate message so the result card and its buttons stay untouched.
     """
     scans = await AnalysisRepo(session).count_for_user(user.id)

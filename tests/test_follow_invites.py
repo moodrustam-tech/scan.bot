@@ -30,24 +30,21 @@ def invite(status):
     return call.args[0], button.url
 
 
-async def test_channel_after_first_and_instagram_after_third(state, session, user):
-    first = invite(await scan(state, session, user, PLOV))
-    assert first and "Telegram-канале" in first[0] and first[1] == CHANNEL
-
-    assert invite(await scan(state, session, user, CAESAR)) is None  # 2nd scan: nothing
-
-    third = invite(await scan(state, session, user, PLOV))
-    assert third and "Instagram" in third[0] and third[1] == INSTA
-
-    assert invite(await scan(state, session, user, PLOV)) is None  # 4th and later: nothing
+async def test_channel_after_third_and_instagram_after_fifth(state, session, user):
+    invites = [invite(await scan(state, session, user, PLOV)) for _ in range(6)]
+    assert [i and i[1] for i in invites] == [None, None, CHANNEL, None, INSTA, None]
+    assert "Telegram-канале" in invites[2][0] and "Instagram" in invites[4][0]
 
 
 async def test_not_food_is_not_a_scan(state, session, user):
-    assert invite(await scan(state, session, user, EMPTY_PLATE)) is None
-    assert invite(await scan(state, session, user, PLOV))[1] == CHANNEL  # first real scan
+    for result in (PLOV, CAESAR, EMPTY_PLATE):
+        assert invite(await scan(state, session, user, result)) is None
+    assert invite(await scan(state, session, user, PLOV))[1] == CHANNEL  # third real scan
 
 
 async def test_barcode_counts_as_a_scan(state, session, user, monkeypatch):
+    for _ in range(2):
+        await scan(state, session, user, PLOV)
     monkeypatch.setattr(barcode, "lookup", AsyncMock(return_value=analysis_from_off(NUTELLA, "ru")))
     msg, status = photo_message()
     msg.text = "3017620422003"
@@ -57,11 +54,13 @@ async def test_barcode_counts_as_a_scan(state, session, user, monkeypatch):
 
 async def test_disabled_links_send_nothing(state, session, user):
     off = Settings(bot_token="1:x", channel_url="", instagram_url="")
-    for _ in range(3):
+    for _ in range(5):
         assert invite(await scan(state, session, user, PLOV, off)) is None
 
 
 async def test_invite_failure_does_not_break_the_scan(state, session, user):
+    for _ in range(2):
+        await scan(state, session, user, PLOV)
     msg, status = photo_message()
     status.answer = AsyncMock(side_effect=RuntimeError("telegram down"))
     await photo.on_photo(msg, fake_bot(), state, session, user, TR, S,
